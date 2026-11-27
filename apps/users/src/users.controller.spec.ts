@@ -1,23 +1,22 @@
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { UsersController } from './users.controller';
-import { UsersService } from './users.service';
+import { UsersModule } from './users.module';
 
 describe('UsersController', () => {
   let usersController: UsersController;
 
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
-      controllers: [UsersController],
-      providers: [UsersService],
+      imports: [UsersModule],
     }).compile();
 
     usersController = app.get<UsersController>(UsersController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(usersController.getHello()).toBe('Hello World!');
+  describe('health', () => {
+    it('should return "OK"', () => {
+      expect(usersController.getHealth()).toBe('OK');
     });
   });
 });

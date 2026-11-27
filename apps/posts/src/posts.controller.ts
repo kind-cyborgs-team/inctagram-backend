@@ -6,6 +6,12 @@ import { PostsService } from './posts.service';
 export class PostsController {
   constructor(private readonly postsService: PostsService) {}
 
+  @Get('health')
+  getHealth(): string {
+    return 'OK';
+  }
+
+  // TODO: Remove this endpoint
   @Get()
   getHello(): string {
     return this.postsService.getHello();
