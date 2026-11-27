@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+
 import { UsersModule } from './users.module';
 
 async function bootstrap() {
@@ -8,4 +9,5 @@ async function bootstrap() {
 
   console.log(`Users service is running on http://localhost:${port}`);
 }
-bootstrap();
+
+void bootstrap();
