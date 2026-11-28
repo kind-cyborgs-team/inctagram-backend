@@ -6,7 +6,7 @@
   "importOrder": [
     "^@nestjs/(.*)$",
     "<THIRD_PARTY_MODULES>",
-    "^(@)?libs/(.*)$",
+    "^@app/(.*)$",
     "^[./]"
   ],
   "importOrderSeparation": true,
