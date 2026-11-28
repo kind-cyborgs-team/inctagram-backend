@@ -104,8 +104,8 @@
   },
   "lint-staged": {
     "*.ts": [
-      "prettier --check",
-      "eslint"
+      "prettier --write",
+      "eslint --fix"
     ]
   }
 }
