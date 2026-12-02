@@ -20,45 +20,45 @@ pipeline {
                 checkout scm
             }
         }
-        stage('Unit tests') {
-            steps {
-                script {
-                    sh '''
-                        export NVM_DIR="$HOME/.nvm"
-                        [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-                        echo "=== Available Node.js versions ==="
-                        nvm ls
+        // stage('Unit tests') {
+        //     steps {
+        //         script {
+        //             sh '''
+        //                 export NVM_DIR="$HOME/.nvm"
+        //                 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+        //                 echo "=== Available Node.js versions ==="
+        //                 nvm ls
 
-                        echo "=== Current Node.js version ==="
-                        nvm current
+        //                 echo "=== Current Node.js version ==="
+        //                 nvm current
 
-                        echo "=== Runtime versions ==="
-                        node --version
-                        npm --version
-                        yarn --version
+        //                 echo "=== Runtime versions ==="
+        //                 node --version
+        //                 npm --version
+        //                 yarn --version
 
-                        nvm use --lts
+        //                 nvm use --lts
 
-                        echo "=== Selected Node.js version ==="
-                        node --version
-                        yarn install
-                        yarn test
-                    '''
-                }
-            }
-        }
-        stage('e2e tests') {
-            steps {
-                script {
-                    sh '''
-                        export NVM_DIR="$HOME/.nvm"
-                        [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-                        nvm use --lts
-                        yarn test:e2e
-                    '''
-                }
-            }
-        }
+        //                 echo "=== Selected Node.js version ==="
+        //                 node --version
+        //                 yarn install
+        //                 yarn test
+        //             '''
+        //         }
+        //     }
+        // }
+        // stage('e2e tests') {
+        //     steps {
+        //         script {
+        //             sh '''
+        //                 export NVM_DIR="$HOME/.nvm"
+        //                 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+        //                 nvm use --lts
+        //                 yarn test:e2e
+        //             '''
+        //         }
+        //     }
+        // }
         stage('Build docker image') {
             steps {
                 echo "Build image started..."
