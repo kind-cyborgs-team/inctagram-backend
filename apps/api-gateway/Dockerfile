@@ -19,17 +19,17 @@ WORKDIR /home/node/dist/${SERVICE}
 
 
 
-COPY --chown=node package*.json ./
+COPY --chown=node package.json yarn.lock ./
 
-RUN npm install
+RUN yarn install --frozen-lockfile
 
 # Bundle app source code
 COPY --chown=node . .
 
-RUN npm run build:${SERVICE}
+RUN yarn build:${SERVICE}
 
 # Bind to all network interfaces so that it can be mapped to the host OS
 
 EXPOSE ${PORT}
 
-CMD npm run 'start:api-gateway'
+CMD yarn start:prod:${SERVICE}
