@@ -3,7 +3,7 @@ pipeline {
     agent any
     environment {
         ENV_TYPE = "production"
-        PORT = 4491
+        PORT = 4490
         NAMESPACE = "realtproperties-uk"
         REGISTRY_HOSTNAME = "kindcyborgs"
         PROJECT = "inctagram-backend"
