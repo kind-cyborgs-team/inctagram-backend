@@ -3,16 +3,16 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 
 import { AllExceptionsFilter } from '../exceptions/all-exception.filter';
-import { Environments } from './core.config';
+import { Environments, configuration } from './core.config';
 
 const getEnvFilePath = (env: Environments): string[] => {
-  const defaultEnvFiles = ['.development.env', '.env'];
+  const defaultEnvFilePath = ['.development.env', '.env'];
 
-  if (env === Environments.TESTING) {
-    return ['.env.test', ...defaultEnvFiles];
+  if (env === Environments.TEST) {
+    return ['.env.test', ...defaultEnvFilePath];
   }
 
-  return defaultEnvFiles;
+  return defaultEnvFilePath;
 };
 
 const currentEnvironment = (process.env.NODE_ENV ??
@@ -23,7 +23,8 @@ const currentEnvironment = (process.env.NODE_ENV ??
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      ignoreEnvFile: ![Environments.DEVELOPMENT, Environments.TESTING].includes(
+      load: [configuration],
+      ignoreEnvFile: ![Environments.DEVELOPMENT, Environments.TEST].includes(
         currentEnvironment,
       ),
       envFilePath: getEnvFilePath(currentEnvironment),
