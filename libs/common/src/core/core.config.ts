@@ -1,10 +1,10 @@
 import { registerAs } from '@nestjs/config';
 
 export enum Environments {
-  DEVELOPMENT = 'development',
-  TESTING = 'testing',
-  STAGING = 'staging',
-  PRODUCTION = 'production',
+  DEVELOPMENT = 'DEVELOPMENT',
+  TEST = 'TEST',
+  STAGING = 'STAGING',
+  PRODUCTION = 'PRODUCTION',
 }
 
 export const configuration = registerAs('app', () => ({

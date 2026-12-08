@@ -34,14 +34,14 @@
     "lint": "eslint \"apps/**/*.ts\" \"libs/**/*.ts\" --fix",
     "lint:check": "eslint \"apps/**/*.ts\" \"libs/**/*.ts\"",
     "prepare": "husky",
-    "test": "jest",
+    "test": "cross-env NODE_ENV=TEST jest --runInBand",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "npm run test:e2e:api-gateway && npm run test:e2e:users && npm run test:e2e:posts",
-    "test:e2e:api-gateway": "jest --config ./apps/api-gateway/test/jest-e2e.json",
-    "test:e2e:users": "jest --config ./apps/users/test/jest-e2e.json",
-    "test:e2e:posts": "jest --config ./apps/posts/test/jest-e2e.json"
+    "test:e2e": "yarn test:e2e:api-gateway && yarn test:e2e:users && yarn test:e2e:posts",
+    "test:e2e:api-gateway": "cross-env NODE_ENV=TEST jest --config ./apps/api-gateway/test/jest-e2e.json --runInBand",
+    "test:e2e:users": "cross-env NODE_ENV=TEST jest --config ./apps/users/test/jest-e2e.json --runInBand",
+    "test:e2e:posts": "cross-env NODE_ENV=TEST jest --config ./apps/posts/test/jest-e2e.json --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
@@ -72,6 +72,8 @@
     "@types/pg": "^8.23.1",
     "@types/supertest": "^6.0.2",
     "concurrently": "^10.0.7",
+    "cross-env": "^10.1.0",
+    "dotenv": "^18.0.10",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",
     "eslint-plugin-prettier": "^5.2.2",
