@@ -5,6 +5,9 @@
   "author": "",
   "private": true,
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24.11"
+  },
   "scripts": {
     "build": "nest build api-gateway && nest build users && nest build posts",
     "build:api-gateway": "nest build api-gateway",
@@ -44,6 +47,9 @@
     "@nestjs/common": "^11.0.1",
     "@nestjs/core": "^11.0.1",
     "@nestjs/platform-express": "^11.0.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },
@@ -55,10 +61,12 @@
     "@nestjs/cli": "^11.0.0",
     "@nestjs/schematics": "^11.0.0",
     "@nestjs/testing": "^11.0.1",
+    "@prisma/prisma7": "7.10.1",
     "@trivago/prettier-plugin-sort-imports": "^6.0.3",
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
-    "@types/node": "^22.10.7",
+    "@types/node": "24",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^6.0.2",
     "concurrently": "^10.0.7",
     "eslint": "^9.18.0",
@@ -99,7 +107,9 @@
       "<rootDir>/libs/"
     ],
     "moduleNameMapper": {
-      "^@app/common(|/.*)$": "<rootDir>/libs/common/src/$1"
+      "^@app/common(|/.*)$": "<rootDir>/libs/common/src/$1",
+      "^@app/database(|/.*)$": "<rootDir>/libs/database/src/$1",
+      "^(\\.{1,2}/.*)\\.js$": "$1"
     }
   },
   "lint-staged": {
