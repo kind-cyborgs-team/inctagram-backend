@@ -25,6 +25,7 @@ coverage/
 
 # keep example
 !.env.example
+!.env.test
 
 # IDE
 .idea/
