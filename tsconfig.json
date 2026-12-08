@@ -20,13 +20,25 @@
     "noImplicitAny": false,
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
-    "types": ["node", "jest"],
+    "types": [
+      "node",
+      "jest"
+    ],
     "paths": {
+      "*": [
+        "./*"
+      ],
       "@app/common": [
         "./libs/common/src"
       ],
       "@app/common/*": [
         "./libs/common/src/*"
+      ],
+      "@app/database": [
+        "./libs/database/src"
+      ],
+      "@app/database/*": [
+        "./libs/database/src/*"
       ]
     }
   }

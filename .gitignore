@@ -19,6 +19,7 @@ coverage/
 
 # env
 .env
+.env.*
 .env.local
 .env.*.local
 
@@ -48,3 +49,10 @@ prisma/*.db-journal
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+/generated/prisma
+# Prisma AI skills
+/.agents/
+/.claude/
+/.windsurf/
+/skills-lock.json
