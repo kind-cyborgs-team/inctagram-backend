@@ -37,8 +37,7 @@ pipeline {
                         npm --version
                         yarn --version
 
-                        nvm install 26.14.0
-                        nvm use 26.14.0
+                        nvm use 24.23.0
 
                         echo "=== Selected Node.js version ==="
                         node --version
@@ -54,7 +53,7 @@ pipeline {
                     sh '''
                         export NVM_DIR="$HOME/.nvm"
                         [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-                        nvm use 26.14.0
+                        nvm use 24.23.0
                         yarn test:e2e
                     '''
                 }
