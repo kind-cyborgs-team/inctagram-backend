@@ -45,7 +45,7 @@ pipeline {
                         yarn prisma generate
 
                         ls -la generated/prisma
-                        yarn test
+                        yarn test:api-gateway
                     '''
                 }
             }
@@ -57,7 +57,7 @@ pipeline {
                         export NVM_DIR="$HOME/.nvm"
                         [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
                         nvm use 24.23.0
-                        yarn test:e2e
+                        yarn test:e2e:api-gateway
                     '''
                 }
             }
