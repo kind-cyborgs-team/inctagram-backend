@@ -7,7 +7,7 @@ import { PostsController } from './posts.controller';
 import { PostsService } from './posts.service';
 
 @Module({
-  imports: [DatabaseModule, CoreModule],
+  imports: [CoreModule, DatabaseModule],
   controllers: [PostsController],
   providers: [PostsService],
 })
