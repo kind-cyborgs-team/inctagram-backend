@@ -21,6 +21,10 @@ export const getCurrentEnvironment = (): Environments => {
 export const getEnvFilePaths = (): string[] => {
   const environment = getCurrentEnvironment();
 
+  if (environment === Environments.TEST) {
+    return ['.env.test', '.env'];
+  }
+
   if (environment === Environments.PRODUCTION) {
     return ['.env.production.local', '.env'];
   }
