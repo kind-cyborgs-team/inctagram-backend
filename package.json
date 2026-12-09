@@ -46,6 +46,11 @@
     "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test jest --watch",
     "test:cov": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test jest --coverage",
     "test:debug": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+
+    "test:api-gateway": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=TEST jest --runInBand apps/api-gateway",
+    "test:users": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=TEST jest --runInBand apps/users",
+    "test:posts": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=TEST jest --runInBand apps/posts",
+    "test:libs": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=TEST jest --runInBand libs",
     
     "test:e2e": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test yarn test:e2e:api-gateway && yarn test:e2e:users && yarn test:e2e:posts",
     "test:e2e:api-gateway": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test jest --config ./apps/api-gateway/test/jest-e2e.json --runInBand",
