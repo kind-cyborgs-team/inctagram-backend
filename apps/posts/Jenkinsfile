@@ -26,7 +26,8 @@ pipeline {
                     sh '''
                        export NVM_DIR="$HOME/.nvm"
                        [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-                       nvm use --lts
+                       nvm install 26.14.0
+nvm use 26.14.0
                        yarn install
                        yarn test
                     '''
