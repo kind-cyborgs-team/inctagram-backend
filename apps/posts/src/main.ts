@@ -9,7 +9,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   const coreConfig = app.get(CoreConfig);
 
-  await app.listen(coreConfig.postsPort);
+  await app.listen(coreConfig.postsPort, '0.0.0.0');
 
   console.log(
     `Posts service is running on http://localhost:${coreConfig.postsPort}`,
