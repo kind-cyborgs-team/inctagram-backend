@@ -24,3 +24,14 @@ spec:
              runAsUser: 1000         # опционально
            ports:
              - containerPort: PORT_CONTAINER
+           env:
+             - name: NODE_ENV
+               valueFrom:
+                 secretKeyRef:
+                   name: api-gateway-backend-production-config-secret
+                   key: NODE_ENV
+             - name: API_GATEWAY_PORT
+               valueFrom:
+                 secretKeyRef:
+                   name: api-gateway-backend-production-config-secret
+                   key: API_GATEWAY_PORT

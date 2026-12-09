@@ -4,10 +4,8 @@ import {
   ExceptionFilter,
   HttpException,
   HttpStatus,
-  Injectable,
   Logger,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 
 import { Request, Response } from 'express';
 
@@ -19,14 +17,12 @@ import {
 } from './domain-exception.filter';
 
 @Catch()
-@Injectable()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);
 
-  constructor(private readonly configService: ConfigService) {}
-
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
+
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
 
@@ -41,17 +37,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
 
     if (exception instanceof HttpException) {
-      const status = exception.getStatus();
-
-      response.status(status).json(this.getHttpExceptionBody(exception));
+      response
+        .status(exception.getStatus())
+        .json(this.getHttpExceptionBody(exception));
 
       return;
     }
 
-    this.logger.error(
-      `Unhandled exception on ${request.method} ${request.url}`,
-      exception instanceof Error ? exception.stack : String(exception),
-    );
+    this.logUnhandledException(exception, request);
 
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
       errorsMessages: [new Extension('Internal server error', 'global')],
@@ -77,8 +70,6 @@ export class AllExceptionsFilter implements ExceptionFilter {
         return HttpStatus.UNAUTHORIZED;
 
       case DomainExceptionCode.InternalServerError:
-        return HttpStatus.INTERNAL_SERVER_ERROR;
-
       default:
         return HttpStatus.INTERNAL_SERVER_ERROR;
     }
@@ -115,5 +106,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
         (message) => new Extension(message, 'global'),
       ),
     };
+  }
+
+  private logUnhandledException(exception: unknown, request: Request): void {
+    const message =
+      exception instanceof Error ? exception.message : 'Unknown exception';
+
+    const stack = exception instanceof Error ? exception.stack : undefined;
+
+    this.logger.error(`${request.method} ${request.url}: ${message}`, stack);
   }
 }

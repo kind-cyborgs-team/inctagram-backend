@@ -1,35 +1,12 @@
 import { Global, Module, ValidationPipe } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 
-import { AllExceptionsFilter } from '../exceptions/all-exception.filter';
-import { Environments, configuration } from './core.config';
-
-const getEnvFilePath = (env: Environments): string[] => {
-  const defaultEnvFilePath = ['.development.env', '.env'];
-
-  if (env === Environments.TEST) {
-    return ['.env.test', ...defaultEnvFilePath];
-  }
-
-  return defaultEnvFilePath;
-};
-
-const currentEnvironment = (process.env.NODE_ENV ??
-  Environments.DEVELOPMENT) as Environments;
+import { CoreConfigModule } from './config/core-config.module';
+import { AllExceptionsFilter } from './exceptions/all-exception.filter';
 
 @Global()
 @Module({
-  imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      load: [configuration],
-      ignoreEnvFile: ![Environments.DEVELOPMENT, Environments.TEST].includes(
-        currentEnvironment,
-      ),
-      envFilePath: getEnvFilePath(currentEnvironment),
-    }),
-  ],
+  imports: [CoreConfigModule],
   providers: [
     {
       provide: APP_FILTER,
