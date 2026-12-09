@@ -6,10 +6,10 @@ pipeline {
         PORT = 4498
         NAMESPACE = "realtproperties-uk"
         REGISTRY_HOSTNAME = "kindcyborgs"
-        PROJECT = "inctagram-backend"
+        PROJECT = "api-gateway-backend"
         SERVICE="api-gateway"
         REGISTRY = "registry.hub.docker.com"
-        DEPLOYMENT_NAME = "inctagram-backend-deployment"
+        DEPLOYMENT_NAME = "api-gateway-backend-deployment"
         IMAGE_NAME = "${env.BUILD_ID}_${env.ENV_TYPE}_${env.GIT_COMMIT}"
         DOCKER_BUILD_NAME = "${env.REGISTRY_HOSTNAME}/${env.PROJECT}:${env.IMAGE_NAME}"
     }
