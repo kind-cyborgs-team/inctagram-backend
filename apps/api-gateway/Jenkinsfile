@@ -42,6 +42,9 @@ pipeline {
                         echo "=== Selected Node.js version ==="
                         node --version
                         yarn install
+                        yarn prisma generate
+
+                        ls -la generated/prisma
                         yarn test
                     '''
                 }
