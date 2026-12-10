@@ -20,31 +20,34 @@ pipeline {
                 checkout scm
             }
         }
-        // stage('Unit tests') {
-        //     steps {
-        //         script {
-        //             sh '''
-        //                export NVM_DIR="$HOME/.nvm"
-        //                [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-        //                nvm use --lts
-        //                yarn install
-        //                yarn test
-        //             '''
-        //         }
-        //     }
-        // }
-        // stage('e2e tests') {
-        //     steps {
-        //         script {
-        //             sh '''
-        //                export NVM_DIR="$HOME/.nvm"
-        //                [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-        //                nvm use --lts
-        //                yarn test:e2e
-        //             '''
-        //         }
-        //     }
-        // }
+        stage('Unit tests') {
+            steps {
+                script {
+                    sh '''
+                       export NVM_DIR="$HOME/.nvm"
+                       [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+                       nvm use 24.23.0
+                       yarn install
+                       yarn prisma generate
+
+                       ls -la generated/prisma
+                       yarn test:users
+                    '''
+                }
+            }
+        }
+        stage('e2e tests') {
+            steps {
+                script {
+                    sh '''
+                       export NVM_DIR="$HOME/.nvm"
+                       [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+                       nvm use 24.23.0
+                       yarn test:e2e:users
+                    '''
+                }
+            }
+        }
         stage('Build docker image') {
             steps {
                 echo "Build image started..."

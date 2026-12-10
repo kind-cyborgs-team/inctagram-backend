@@ -3,13 +3,13 @@ pipeline {
     agent any
     environment {
         ENV_TYPE = "production"
-        PORT = 4490
+        PORT = 4510
         NAMESPACE = "realtproperties-uk"
         REGISTRY_HOSTNAME = "kindcyborgs"
-        PROJECT = "inctagram-backend"
+        PROJECT = "api-gateway-backend"
         SERVICE="api-gateway"
         REGISTRY = "registry.hub.docker.com"
-        DEPLOYMENT_NAME = "inctagram-backend-deployment"
+        DEPLOYMENT_NAME = "api-gateway-backend-deployment"
         IMAGE_NAME = "${env.BUILD_ID}_${env.ENV_TYPE}_${env.GIT_COMMIT}"
         DOCKER_BUILD_NAME = "${env.REGISTRY_HOSTNAME}/${env.PROJECT}:${env.IMAGE_NAME}"
     }
@@ -20,45 +20,48 @@ pipeline {
                 checkout scm
             }
         }
-        // stage('Unit tests') {
-        //     steps {
-        //         script {
-        //             sh '''
-        //                 export NVM_DIR="$HOME/.nvm"
-        //                 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-        //                 echo "=== Available Node.js versions ==="
-        //                 nvm ls
+        stage('Unit tests') {
+            steps {
+                script {
+                    sh '''
+                        export NVM_DIR="$HOME/.nvm"
+                        [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+                        echo "=== Available Node.js versions ==="
+                        nvm ls
 
-        //                 echo "=== Current Node.js version ==="
-        //                 nvm current
+                        echo "=== Current Node.js version ==="
+                        nvm current
 
-        //                 echo "=== Runtime versions ==="
-        //                 node --version
-        //                 npm --version
-        //                 yarn --version
+                        echo "=== Runtime versions ==="
+                        node --version
+                        npm --version
+                        yarn --version
 
-        //                 nvm use --lts
+                        nvm use 24.23.0
 
-        //                 echo "=== Selected Node.js version ==="
-        //                 node --version
-        //                 yarn install
-        //                 yarn test
-        //             '''
-        //         }
-        //     }
-        // }
-        // stage('e2e tests') {
-        //     steps {
-        //         script {
-        //             sh '''
-        //                 export NVM_DIR="$HOME/.nvm"
-        //                 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-        //                 nvm use --lts
-        //                 yarn test:e2e
-        //             '''
-        //         }
-        //     }
-        // }
+                        echo "=== Selected Node.js version ==="
+                        node --version
+                        yarn install
+                        yarn prisma generate
+
+                        ls -la generated/prisma
+                        yarn test:api-gateway
+                    '''
+                }
+            }
+        }
+        stage('e2e tests') {
+            steps {
+                script {
+                    sh '''
+                        export NVM_DIR="$HOME/.nvm"
+                        [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+                        nvm use 24.23.0
+                        yarn test:e2e:api-gateway
+                    '''
+                }
+            }
+        }
         stage('Build docker image') {
             steps {
                 echo "Build image started..."

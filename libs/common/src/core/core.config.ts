@@ -1,16 +1,74 @@
-import { registerAs } from '@nestjs/config';
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
-export enum Environments {
-  DEVELOPMENT = 'DEVELOPMENT',
-  TEST = 'TEST',
-  STAGING = 'STAGING',
-  PRODUCTION = 'PRODUCTION',
+import { Environments } from './config/environment';
+import { EnvironmentVariables } from './config/environment-variables';
+
+@Injectable()
+export class CoreConfig {
+  constructor(
+    private readonly configService: ConfigService<EnvironmentVariables, true>,
+  ) {}
+
+  get nodeEnv(): Environments {
+    return this.configService.get('NODE_ENV', {
+      infer: true,
+    });
+  }
+
+  get isDevelopment(): boolean {
+    return this.nodeEnv === Environments.DEVELOPMENT;
+  }
+
+  get isTest(): boolean {
+    return this.nodeEnv === Environments.TEST;
+  }
+
+  get isStaging(): boolean {
+    return this.nodeEnv === Environments.STAGING;
+  }
+
+  get isProduction(): boolean {
+    return this.nodeEnv === Environments.PRODUCTION;
+  }
+
+  get databaseUrl(): string | undefined {
+    return this.configService.get('DATABASE_URL', {
+      infer: true,
+    });
+  }
+
+  get directUrl(): string | undefined {
+    return this.configService.get('DIRECT_URL', {
+      infer: true,
+    });
+  }
+
+  get apiGlobalPrefix(): string {
+    return 'api/v1';
+  }
+
+  get apiGatewayPort(): number {
+    return (
+      this.configService.get('API_GATEWAY_PORT', {
+        infer: true,
+      }) ?? 3000
+    );
+  }
+
+  get usersPort(): number {
+    return (
+      this.configService.get('USERS_PORT', {
+        infer: true,
+      }) ?? 3001
+    );
+  }
+
+  get postsPort(): number {
+    return (
+      this.configService.get('POSTS_PORT', {
+        infer: true,
+      }) ?? 3002
+    );
+  }
 }
-
-export const configuration = registerAs('app', () => ({
-  nodeEnv: process.env.NODE_ENV ?? Environments.DEVELOPMENT,
-
-  port: Number(process.env.PORT ?? 3000),
-
-  isProduction: process.env.NODE_ENV === Environments.PRODUCTION,
-}));

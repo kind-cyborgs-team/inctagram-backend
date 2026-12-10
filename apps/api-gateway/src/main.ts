@@ -1,14 +1,25 @@
 import { NestFactory } from '@nestjs/core';
 
+import { CoreConfig } from '@app/common/core';
+
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix('api');
-  const port = process.env.API_GATEWAY_PORT ?? 4490;
-  await app.listen(port);
+  const coreConfig = app.get(CoreConfig);
+  app.setGlobalPrefix(coreConfig.apiGlobalPrefix);
 
-  console.log(`API Gateway is running on http://localhost:${port}`);
+  await app.listen(coreConfig.apiGatewayPort, '0.0.0.0');
+
+  console.log(
+    `API Gateway is running on http://localhost:${coreConfig.apiGatewayPort}`,
+  );
+  console.log({
+    environment: coreConfig.nodeEnv,
+    isTest: coreConfig.isTest,
+    isProduction: coreConfig.isProduction,
+    port: coreConfig.apiGatewayPort,
+  });
 }
 
 void bootstrap();
