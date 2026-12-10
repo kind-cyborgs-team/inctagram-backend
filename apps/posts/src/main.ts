@@ -6,8 +6,8 @@ import { PostsModule } from './posts.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(PostsModule);
-  app.setGlobalPrefix('api');
   const coreConfig = app.get(CoreConfig);
+  app.setGlobalPrefix(coreConfig.apiGlobalPrefix);
 
   await app.listen(coreConfig.postsPort, '0.0.0.0');
 

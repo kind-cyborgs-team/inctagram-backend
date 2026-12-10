@@ -6,8 +6,8 @@ import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix('api');
   const coreConfig = app.get(CoreConfig);
+  app.setGlobalPrefix(coreConfig.apiGlobalPrefix);
 
   await app.listen(coreConfig.apiGatewayPort, '0.0.0.0');
 

@@ -44,6 +44,10 @@ export class CoreConfig {
     });
   }
 
+  get apiGlobalPrefix(): string {
+    return 'api/v1';
+  }
+
   get apiGatewayPort(): number {
     return (
       this.configService.get('API_GATEWAY_PORT', {
