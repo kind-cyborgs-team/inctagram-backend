@@ -1,186 +1,265 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
-
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
-
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
-
 # Inctagram Backend
 
-Backend-приложение на NestJS в monorepo-структуре.
+Backend часть проекта Inctagram, построенная на **NestJS** с использованием микросервисной архитектуры и monorepo.
 
-## Стек
+## Tech Stack
 
-- NestJS
+- Node.js 24+
+- NestJS 11
 - TypeScript
 - PostgreSQL
-- Prisma
-- Yarn
+- Prisma ORM 7
+- Yarn 1
+- Docker
+- Jenkins
+- Kubernetes
+- Jest / Supertest
 
-## Структура
+## Architecture
+
+Проект организован по принципу monorepo и состоит из трёх приложений и общих библиотек.
 
 ```text
-apps/
-├─ api-gateway/
-├─ users/
-└─ posts/
+inctagram-backend/
+├── apps/
+│   ├── api-gateway/    # API Gateway
+│   ├── users/          # Users microservice
+│   └── posts/          # Posts microservice
+│
+├── libs/
+│   ├── common/         # Shared modules, configs, filters
+│   └── database/       # Database module
+│
+├── prisma/             # Prisma schema and migrations
+├── generated/          # Generated Prisma Client
+├── package.json
+├── nest-cli.json
+└── prisma7.config.ts
 ```
 
-## Требования
+### Applications
 
-- Node.js 20+
+| Application | Description |
+|---|---|
+| API Gateway | Entry point for external API requests |
+| Users | User-related functionality |
+| Posts | Posts-related functionality |
+
+Shared libraries provide reusable infrastructure and common functionality across applications.
+
+## Requirements
+
+- Node.js >= 24.11
 - Yarn 1.22+
-- PostgreSQL 16+
+- PostgreSQL
 
-## Установка
+## Getting Started
+
+### 1. Clone repository
+
+```bash
+git clone https://github.com/kind-cyborgs-team/inctagram-backend.git
+
+cd inctagram-backend
+```
+
+### 2. Install dependencies
 
 ```bash
 yarn install
 ```
 
-## Переменные окружения
+### 3. Configure environment
 
-Скопируй пример:
+Create the appropriate environment file:
 
-```bash
-cp .env.example .env
+- `.env.development.local` — development
+- `.env.test.local` — testing
+- `.env.production.local` — production
+
+Configure the following variables:
+
+```env
+DATABASE_URL=
+DIRECT_URL=
+
+NODE_ENV=
+
+API_GATEWAY_PORT=
+USERS_PORT=
+POSTS_PORT=
 ```
 
-Заполни `.env` своими значениями.
+`DATABASE_URL` is used for database connections through the connection pool
 
-## Запуск
+`DIRECT_URL` is used by Prisma CLI for direct database connections
+
+Never commit real credentials or production secrets to the repository
+
+### 4. Generate Prisma Client
+
+```bash
+yarn prisma generate
+```
+
+### 5. Run applications
+
+Run all applications in development mode:
 
 ```bash
 yarn start:dev
 ```
 
-Приложение будет доступно:
-
-```text
-http://localhost:3000
-```
-
-## Запуск конкретного приложения
+Run individual applications:
 
 ```bash
-yarn start:dev api-gateway
-yarn start:dev users
-yarn start:dev posts
+yarn start:dev:api-gateway
+yarn start:dev:users
+yarn start:dev:posts
 ```
 
-## Проверки
+## Available Scripts
+
+### Build
+
+```bash
+yarn build
+yarn build:api-gateway
+yarn build:users
+yarn build:posts
+```
+
+### Production
+
+```bash
+yarn start:prod
+yarn start:prod:api-gateway
+yarn start:prod:users
+yarn start:prod:posts
+```
+
+### Testing
+
+```bash
+# Unit tests
+yarn test
+
+# Individual applications
+yarn test:api-gateway
+yarn test:users
+yarn test:posts
+yarn test:libs
+
+# E2E tests
+yarn test:e2e
+
+# Individual E2E suites
+yarn test:e2e:api-gateway
+yarn test:e2e:users
+yarn test:e2e:posts
+```
+
+### Code quality
 
 ```bash
 yarn lint
-yarn test
-yarn test:e2e
+yarn lint:check
+
+yarn format
+yarn format:check
 ```
 
-## Ветки
+## Database
 
-- `main` — защищённая ветка
-- `feature/*` — новая функциональность
-- `fix/*` — исправления
-- `chore/*` — инфраструктура и настройка
+The project uses PostgreSQL and Prisma ORM 7.
 
-## Pull Request
+Prisma schema:
 
-Прямой push в `main` запрещён. Все изменения — через PR и один approve.
-EOFcat > README.md <<'EOF'
-# Inctagram Backend
+```text
+prisma/schema.prisma
+```
 
-Backend-приложение на NestJS в monorepo-структуре.
+Migrations:
 
-## Стек
+```text
+prisma/migrations/
+```
 
-- NestJS
-- TypeScript
-- PostgreSQL
-- Prisma
-- Yarn
+Generate Prisma Client:
 
-## Структура
+```bash
+yarn prisma generate
+```
+
+Apply migrations in development:
+
+```bash
+yarn prisma migrate dev
+```
+
+Apply pending migrations in production:
+
+```bash
+yarn prisma migrate deploy
+```
+
+## API
+
+The API Gateway uses the global API prefix:
+
+```text
+/api/v1
+```
+
+Production API:
+
+https://api-gateway.realtproperties.uk/api/v1
+
+## CI/CD
+
+Each microservice has its own Jenkins pipeline and Dockerfile.
+
+The deployment process includes:
+
+1. Checkout source code
+2. Install dependencies
+3. Generate Prisma Client
+4. Run unit tests
+5. Run E2E tests
+6. Build Docker image
+7. Push image to Docker Registry
+8. Deploy application to Kubernetes
+
+### Docker
+
+Each application has an independent Dockerfile:
 
 ```text
 apps/
-├─ api-gateway/
-├─ users/
-└─ posts/
+├── api-gateway/Dockerfile
+├── users/Dockerfile
+└── posts/Dockerfile
 ```
 
-## Требования
+Docker images are built independently, allowing each microservice to be deployed separately.
 
-- Node.js 20+
-- Yarn 1.22+
-- PostgreSQL 16+
+### Kubernetes
 
-## Установка
+Production deployments are managed through Kubernetes.
 
-```bash
-yarn install
-```
+- Each microservice has its own Deployment
+- Application configuration is provided through Kubernetes Secrets
+- Services communicate through Kubernetes networking
+- Applications run in production mode
 
-## Переменные окружения
+## Development Workflow
 
-Скопируй пример:
+- `main` — stable branch
+- `develop` — integration branch
+- `feature/*` — new functionality
+- `fix/*` — bug fixes
+- `chore/*` — maintenance and infrastructure
 
-```bash
-cp .env.example .env
-```
+All changes should be submitted through Pull Requests.
 
-Заполни `.env` своими значениями.
-
-## Запуск
-
-```bash
-yarn start:dev
-```
-
-Приложение будет доступно:
-
-```text
-http://localhost:3000
-```
-
-## Запуск конкретного приложения
-
-```bash
-yarn start:dev api-gateway
-yarn start:dev users
-yarn start:dev posts
-```
-
-## Проверки
-
-```bash
-yarn lint
-yarn test
-yarn test:e2e
-```
-
-## Ветки
-
-- `main` — защищённая ветка
-- `feature/*` — новая функциональность
-- `fix/*` — исправления
-- `chore/*` — инфраструктура и настройка
-
-## Pull Request
-
-Прямой push в `main` запрещён. Все изменения — через PR и один approve.
+Direct pushes to `main` are not allowed.
