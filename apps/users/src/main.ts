@@ -6,8 +6,8 @@ import { UsersModule } from './users.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(UsersModule);
-  app.setGlobalPrefix('api');
   const coreConfig = app.get(CoreConfig);
+  app.setGlobalPrefix(coreConfig.apiGlobalPrefix);
 
   await app.listen(coreConfig.usersPort, '0.0.0.0');
 
