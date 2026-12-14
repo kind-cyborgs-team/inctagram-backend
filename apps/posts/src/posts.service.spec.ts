@@ -1,6 +1,6 @@
-import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
+import { DomainExceptionCode } from '@app/common';
 import { DatabaseService } from '@app/database';
 
 import { PostsService } from './posts.service';
@@ -118,9 +118,10 @@ describe('PostsService', () => {
     it('should throw NotFoundException when post does not exist', async () => {
       databaseServiceMock.post.findUnique.mockResolvedValue(null);
 
-      await expect(postsService.findById('unknown-id')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(postsService.findById('unknown-id')).rejects.toMatchObject({
+        code: DomainExceptionCode.NotFound,
+        message: 'Post with ID unknown-id not found',
+      });
     });
   });
 
@@ -161,7 +162,10 @@ describe('PostsService', () => {
 
       await expect(
         postsService.update('unknown-id', { title: 'New title' }),
-      ).rejects.toThrow(NotFoundException);
+      ).rejects.toMatchObject({
+        code: DomainExceptionCode.NotFound,
+        message: 'Post with ID unknown-id not found',
+      });
 
       expect(databaseServiceMock.post.update).not.toHaveBeenCalled();
     });
@@ -192,9 +196,10 @@ describe('PostsService', () => {
     it('should throw NotFoundException when post does not exist', async () => {
       databaseServiceMock.post.findUnique.mockResolvedValue(null);
 
-      await expect(postsService.delete('unknown-id')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(postsService.delete('unknown-id')).rejects.toMatchObject({
+        code: DomainExceptionCode.NotFound,
+        message: 'Post with ID unknown-id not found',
+      });
 
       expect(databaseServiceMock.post.delete).not.toHaveBeenCalled();
     });

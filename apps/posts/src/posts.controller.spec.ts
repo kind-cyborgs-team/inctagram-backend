@@ -87,9 +87,9 @@ describe('PostsController', () => {
 
       postsServiceMock.update.mockResolvedValue(expectedPost);
 
-      await expect(postsController.update('post-1', dto)).resolves.toEqual(
-        expectedPost,
-      );
+      await expect(
+        postsController.update({ id: 'post-1', dto }),
+      ).resolves.toEqual(expectedPost);
 
       expect(postsServiceMock.update).toHaveBeenCalledWith('post-1', dto);
     });

@@ -1163,6 +1163,14 @@
     path-to-regexp "8.4.2"
     tslib "2.8.1"
 
+"@nestjs/microservices@^11":
+  version "11.2.12"
+  resolved "https://registry.yarnpkg.com/@nestjs/microservices/-/microservices-11.2.12.tgz#d803dea78a817c35fae963c08127c4f9db7b987d"
+  integrity sha512-lf7XN5gIBeY6//mHc704gAJ30kLIiFXaLRupS6jRDpWVNng4iK2SeWLT7uRgkTFzL+1GNVyEczLd4sCa0o2Nqg==
+  dependencies:
+    iterare "1.2.1"
+    tslib "2.8.1"
+
 "@nestjs/platform-express@^11.0.1":
   version "11.2.12"
   resolved "https://registry.yarnpkg.com/@nestjs/platform-express/-/platform-express-11.2.12.tgz#2f3a8279cb1fbd8397311f9818171be7c3eac590"
