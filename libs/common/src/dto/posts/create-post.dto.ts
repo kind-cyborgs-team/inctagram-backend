@@ -5,9 +5,11 @@ export class CreatePostDto {
   @IsNotEmpty()
   @MaxLength(30)
   title!: string;
+
   @IsOptional()
   @IsString()
   content?: string;
+
   @IsString()
   @IsNotEmpty()
   userId!: string;

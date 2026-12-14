@@ -14,22 +14,27 @@ import {
   DomainExceptionCode,
   ErrorResponseBody,
   Extension,
-} from './domain-exception.filter';
+} from './domain-exception';
 
 @Catch()
-export class AllExceptionsFilter implements ExceptionFilter {
-  private readonly logger = new Logger(AllExceptionsFilter.name);
+export class HttpExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(HttpExceptionFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost): void {
-    const ctx = host.switchToHttp();
+    const context = host.switchToHttp();
 
-    const response = ctx.getResponse<Response>();
-    const request = ctx.getRequest<Request>();
+    const response = context.getResponse<Response>();
+    const request = context.getRequest<Request>();
+
+    if (response.headersSent) {
+      this.logger.warn(
+        `Response already sent: ${request.method} ${request.url}`,
+      );
+      return;
+    }
 
     if (exception instanceof DomainException) {
-      const status = this.mapDomainCodeToHttpStatus(exception.code);
-
-      response.status(status).json({
+      response.status(this.mapDomainCodeToHttpStatus(exception.code)).json({
         errorsMessages: exception.errorsMessages,
       } satisfies ErrorResponseBody);
 
@@ -84,27 +89,33 @@ export class AllExceptionsFilter implements ExceptionFilter {
       };
     }
 
-    const response = exceptionResponse as {
-      message?: string | string[];
-      errorsMessages?: Extension[];
-    };
+    if (typeof exceptionResponse === 'object' && exceptionResponse !== null) {
+      const body = exceptionResponse as {
+        message?: string | string[];
+        errorsMessages?: Extension[];
+      };
 
-    if (response.errorsMessages) {
+      if (Array.isArray(body.errorsMessages)) {
+        return {
+          errorsMessages: body.errorsMessages,
+        };
+      }
+
+      const messages = Array.isArray(body.message)
+        ? body.message
+        : body.message
+          ? [body.message]
+          : [exception.message];
+
       return {
-        errorsMessages: response.errorsMessages,
+        errorsMessages: messages.map(
+          (message) => new Extension(message, 'global'),
+        ),
       };
     }
 
-    const messages = Array.isArray(response.message)
-      ? response.message
-      : response.message
-        ? [response.message]
-        : [exception.message];
-
     return {
-      errorsMessages: messages.map(
-        (message) => new Extension(message, 'global'),
-      ),
+      errorsMessages: [new Extension('Internal server error', 'global')],
     };
   }
 

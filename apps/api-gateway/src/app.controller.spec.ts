@@ -14,9 +14,10 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('health', () => {
-    it('should return "OK"', () => {
-      expect(appController.getHealth()).toBe('OK');
+  it('should return health status', () => {
+    expect(appController.getHealth()).toEqual({
+      service: 'api-gateway',
+      status: 'ok',
     });
   });
 });

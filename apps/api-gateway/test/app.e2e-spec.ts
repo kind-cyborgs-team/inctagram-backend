@@ -1,28 +1,92 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, INestMicroservice } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import request from 'supertest';
 import { App } from 'supertest/types';
 
+import { CoreConfig, createTcpMicroservice } from '@app/common/core';
+
+import { PostsModule } from '../../posts/src/posts.module';
+import { UsersModule } from '../../users/src/users.module';
 import { AppModule } from './../src/app.module';
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+jest.setTimeout(30000);
 
-  beforeEach(async () => {
+describe('API Gateway (e2e)', () => {
+  let app: INestApplication<App>;
+  let usersMicroservice: INestMicroservice;
+  let postsMicroservice: INestMicroservice;
+
+  beforeAll(async () => {
+    usersMicroservice = await createTcpMicroservice(
+      UsersModule,
+      'Users E2E',
+      (config) => config.usersPort,
+    );
+
+    postsMicroservice = await createTcpMicroservice(
+      PostsModule,
+      'Posts E2E',
+      (config) => config.postsPort,
+    );
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
+
+    const config = app.get(CoreConfig);
+    app.setGlobalPrefix(config.apiGlobalPrefix);
+
     await app.init();
   });
 
-  afterEach(async () => {
-    await app.close();
+  afterAll(async () => {
+    await app?.close();
+    await usersMicroservice?.close();
+    await postsMicroservice?.close();
   });
 
-  it('/health (GET)', () => {
-    return request(app.getHttpServer()).get('/health').expect(200).expect('OK');
+  it('GET /health should return gateway health', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/health')
+      .expect(200)
+      .expect({
+        service: 'api-gateway',
+        status: 'ok',
+      });
+  });
+
+  it('GET /users should proxy request to Users microservice', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/users')
+      .expect(200)
+      .expect((response) => {
+        expect(Array.isArray(response.body)).toBe(true);
+      });
+  });
+
+  it('GET /posts should proxy request to Posts microservice', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/posts')
+      .expect(200)
+      .expect((response) => {
+        expect(Array.isArray(response.body)).toBe(true);
+      });
+  });
+
+  const nonExistentId = '00000000-0000-4000-8000-000000000000';
+
+  it('GET /users/:id should return 404 when user does not exist', async () => {
+    await request(app.getHttpServer())
+      .get(`/api/v1/users/${nonExistentId}`)
+      .expect(404);
+  });
+
+  it('GET /posts/:id should return 404 when post does not exist', async () => {
+    await request(app.getHttpServer())
+      .get(`/api/v1/posts/${nonExistentId}`)
+      .expect(404);
   });
 });

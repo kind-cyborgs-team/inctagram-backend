@@ -82,7 +82,7 @@ describe('UsersController', () => {
 
       usersServiceMock.update.mockResolvedValue(expectedUser);
 
-      await expect(usersController.update('1', dto)).resolves.toEqual(
+      await expect(usersController.update({ id: '1', dto })).resolves.toEqual(
         expectedUser,
       );
 

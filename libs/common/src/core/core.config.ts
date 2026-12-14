@@ -64,11 +64,27 @@ export class CoreConfig {
     );
   }
 
+  get usersHost(): string {
+    return (
+      this.configService.get('USERS_HOST', {
+        infer: true,
+      }) ?? '127.0.0.1' //0.0.0.0 ?
+    );
+  }
+
   get postsPort(): number {
     return (
       this.configService.get('POSTS_PORT', {
         infer: true,
       }) ?? 3002
+    );
+  }
+
+  get postsHost(): string {
+    return (
+      this.configService.get('POSTS_HOST', {
+        infer: true,
+      }) ?? '127.0.0.1' //0.0.0.0 ?
     );
   }
 }

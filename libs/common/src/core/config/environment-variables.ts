@@ -4,8 +4,8 @@ import {
   IsInt,
   IsOptional,
   IsString,
-  Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -26,20 +26,26 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(65535)
   API_GATEWAY_PORT?: number;
 
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(65535)
   USERS_PORT?: number;
 
   @IsOptional()
+  @IsString()
+  @MinLength(1)
+  USERS_HOST?: string;
+  @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(65535)
   POSTS_PORT?: number;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  POSTS_HOST?: string;
 }
 
 export const validateEnvironment = (

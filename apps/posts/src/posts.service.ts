@@ -1,9 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
+import { DomainException, DomainExceptionCode } from '@app/common';
+import { CreatePostDto } from '@app/common/dto/posts/create-post.dto';
+import { UpdatePostDto } from '@app/common/dto/posts/update-post.dto';
 import { DatabaseService } from '@app/database';
-
-import { CreatePostDto } from './dto/create-post.dto';
-import { UpdatePostDto } from './dto/update-post.dto';
 
 @Injectable()
 export class PostsService {
@@ -46,7 +46,10 @@ export class PostsService {
     });
 
     if (!post) {
-      throw new NotFoundException(`Post with ID ${id} not found`);
+      throw new DomainException({
+        code: DomainExceptionCode.NotFound,
+        message: `Post with ID ${id} not found`,
+      });
     }
 
     return post;

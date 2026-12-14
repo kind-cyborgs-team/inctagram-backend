@@ -1,6 +1,6 @@
-import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
+import { DomainExceptionCode } from '@app/common/exceptions';
 import { DatabaseService } from '@app/database';
 
 import { UsersService } from './users.service';
@@ -85,9 +85,10 @@ describe('UsersService', () => {
     it('should throw NotFoundException when user does not exist', async () => {
       databaseServiceMock.user.findUnique.mockResolvedValue(null);
 
-      await expect(usersService.findById('unknown-id')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(usersService.findById('unknown-id')).rejects.toMatchObject({
+        code: DomainExceptionCode.NotFound,
+        message: 'User with ID unknown-id not found',
+      });
     });
   });
 
@@ -117,7 +118,10 @@ describe('UsersService', () => {
 
       await expect(
         usersService.update('unknown-id', { login: 'new-login' }),
-      ).rejects.toThrow(NotFoundException);
+      ).rejects.toMatchObject({
+        code: DomainExceptionCode.NotFound,
+        message: 'User with ID unknown-id not found',
+      });
 
       expect(databaseServiceMock.user.update).not.toHaveBeenCalled();
     });
@@ -141,9 +145,10 @@ describe('UsersService', () => {
     it('should throw NotFoundException when user does not exist', async () => {
       databaseServiceMock.user.findUnique.mockResolvedValue(null);
 
-      await expect(usersService.delete('unknown-id')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(usersService.delete('unknown-id')).rejects.toMatchObject({
+        code: DomainExceptionCode.NotFound,
+        message: 'User with ID unknown-id not found',
+      });
 
       expect(databaseServiceMock.user.delete).not.toHaveBeenCalled();
     });

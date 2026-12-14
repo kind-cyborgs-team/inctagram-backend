@@ -1,9 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
+import { CreateUserDto } from '@app/common/dto/users/create-user.dto';
+import { UpdateUserDto } from '@app/common/dto/users/update-user.dto';
+import { DomainException, DomainExceptionCode } from '@app/common/exceptions';
 import { DatabaseService } from '@app/database';
-
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
@@ -31,7 +31,10 @@ export class UsersService {
     });
 
     if (!user) {
-      throw new NotFoundException(`User with ID ${id} not found`);
+      throw new DomainException({
+        code: DomainExceptionCode.NotFound,
+        message: `User with ID ${id} not found`,
+      });
     }
 
     return user;
