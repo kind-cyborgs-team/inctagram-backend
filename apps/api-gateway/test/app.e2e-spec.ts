@@ -1,10 +1,16 @@
 import { INestApplication, INestMicroservice } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import request from 'supertest';
 import { App } from 'supertest/types';
 
 import { CoreConfig, createTcpMicroservice } from '@app/common/core';
+import {
+  FILES_SERVICE,
+  POSTS_SERVICE,
+  USERS_SERVICE,
+} from '@app/common/messaging/service-tokens';
 
 import { FilesModule } from '../../files/src/files.module';
 import { PostsModule } from '../../posts/src/posts.module';
@@ -51,10 +57,17 @@ describe('API Gateway (e2e)', () => {
   });
 
   afterAll(async () => {
-    await app?.close();
-    await usersMicroservice?.close();
-    await postsMicroservice?.close();
-    await filesMicroservice?.close();
+    // Клиенты шлюза сами не закрываются вместе с приложением и держат TCP-сокеты.
+    await Promise.all(
+      [USERS_SERVICE, POSTS_SERVICE, FILES_SERVICE].map(async (token) => {
+        await app.get<ClientProxy>(token).close();
+      }),
+    );
+
+    await app.close();
+    await usersMicroservice.close();
+    await postsMicroservice.close();
+    await filesMicroservice.close();
   });
 
   it('GET /health should return gateway health', async () => {
