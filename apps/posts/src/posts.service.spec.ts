@@ -55,11 +55,9 @@ describe('PostsService', () => {
         data: {
           title: dto.title,
           content: dto.content,
-          user: {
-            connect: {
-              id: dto.userId,
-            },
-          },
+          // connect открывает интерактивную транзакцию: на пулере она падает
+          // с P2028 или P1017. Прямой userId — один INSERT; нет автора — P2003.
+          userId: dto.userId,
         },
         include: {
           user: true,
@@ -132,10 +130,12 @@ describe('PostsService', () => {
         title: 'Updated post',
       };
 
-      databaseServiceMock.post.findUnique.mockResolvedValue({
-        id: 'post-1',
-        title: 'Old post',
-      });
+      databaseServiceMock.post.findUnique
+        .mockResolvedValueOnce({
+          id: 'post-1',
+          title: 'Old post',
+        })
+        .mockResolvedValueOnce(updatedPost);
 
       databaseServiceMock.post.update.mockResolvedValue(updatedPost);
 
@@ -148,9 +148,6 @@ describe('PostsService', () => {
         data: {
           title: 'Updated post',
           content: undefined,
-        },
-        include: {
-          user: true,
         },
       });
 
@@ -185,9 +182,6 @@ describe('PostsService', () => {
 
       expect(databaseServiceMock.post.delete).toHaveBeenCalledWith({
         where: { id: 'post-1' },
-        include: {
-          user: true,
-        },
       });
 
       expect(result).toEqual(deletedPost);

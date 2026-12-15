@@ -15,16 +15,6 @@ export class RpcExceptionsFilter extends BaseRpcExceptionFilter {
   private readonly logger = new Logger(RpcExceptionsFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost): Observable<unknown> {
-    console.log('[RpcExceptionsFilter] catch() CALLED');
-    console.log({
-      exceptionName:
-        exception instanceof Error
-          ? exception.constructor.name
-          : typeof exception,
-      isDomainException: exception instanceof DomainException,
-      isRpcException: exception instanceof RpcException,
-    });
-
     if (exception instanceof RpcException) {
       const error = exception.getError();
 

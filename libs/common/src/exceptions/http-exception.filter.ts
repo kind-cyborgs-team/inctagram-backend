@@ -11,10 +11,10 @@ import { Request, Response } from 'express';
 
 import {
   DomainException,
-  DomainExceptionCode,
   ErrorResponseBody,
   Extension,
 } from './domain-exception';
+import { mapDomainCodeToHttpStatus } from './map-domain-code-to-http-status';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -34,7 +34,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     }
 
     if (exception instanceof DomainException) {
-      response.status(this.mapDomainCodeToHttpStatus(exception.code)).json({
+      response.status(mapDomainCodeToHttpStatus(exception.code)).json({
         errorsMessages: exception.errorsMessages,
       } satisfies ErrorResponseBody);
 
@@ -54,30 +54,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
       errorsMessages: [new Extension('Internal server error', 'global')],
     } satisfies ErrorResponseBody);
-  }
-
-  private mapDomainCodeToHttpStatus(code: DomainExceptionCode): HttpStatus {
-    switch (code) {
-      case DomainExceptionCode.NotFound:
-        return HttpStatus.NOT_FOUND;
-
-      case DomainExceptionCode.BadRequest:
-      case DomainExceptionCode.ValidationError:
-      case DomainExceptionCode.EmailNotConfirmed:
-      case DomainExceptionCode.ConfirmationCodeExpired:
-      case DomainExceptionCode.PasswordRecoveryCodeExpired:
-        return HttpStatus.BAD_REQUEST;
-
-      case DomainExceptionCode.Forbidden:
-        return HttpStatus.FORBIDDEN;
-
-      case DomainExceptionCode.Unauthorized:
-        return HttpStatus.UNAUTHORIZED;
-
-      case DomainExceptionCode.InternalServerError:
-      default:
-        return HttpStatus.INTERNAL_SERVER_ERROR;
-    }
   }
 
   private getHttpExceptionBody(exception: HttpException): ErrorResponseBody {
