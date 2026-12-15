@@ -16,7 +16,12 @@ export class DatabaseService
       throw new Error('DATABASE_URL is not defined');
     }
 
-    const adapter = new PrismaPg({ connectionString });
+    const adapter = new PrismaPg({
+      connectionString,
+      // Пул без активных запросов не должен удерживать процесс.
+      // Иначе Jest остаётся живым после закрытия приложений.
+      allowExitOnIdle: true,
+    });
 
     super({ adapter });
   }
