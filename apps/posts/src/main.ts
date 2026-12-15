@@ -11,6 +11,6 @@ async function bootstrap() {
 }
 
 bootstrap().catch((error: unknown) => {
-  console.error('Failed to start Users microservice:', error);
+  console.error('Failed to start Posts microservice:', error);
   process.exit(1);
 });
