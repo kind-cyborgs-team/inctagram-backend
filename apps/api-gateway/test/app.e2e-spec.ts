@@ -6,6 +6,7 @@ import { App } from 'supertest/types';
 
 import { CoreConfig, createTcpMicroservice } from '@app/common/core';
 
+import { FilesModule } from '../../files/src/files.module';
 import { PostsModule } from '../../posts/src/posts.module';
 import { UsersModule } from '../../users/src/users.module';
 import { AppModule } from './../src/app.module';
@@ -16,6 +17,7 @@ describe('API Gateway (e2e)', () => {
   let app: INestApplication<App>;
   let usersMicroservice: INestMicroservice;
   let postsMicroservice: INestMicroservice;
+  let filesMicroservice: INestMicroservice;
 
   beforeAll(async () => {
     usersMicroservice = await createTcpMicroservice(
@@ -28,6 +30,12 @@ describe('API Gateway (e2e)', () => {
       PostsModule,
       'Posts E2E',
       (config) => config.postsPort,
+    );
+
+    filesMicroservice = await createTcpMicroservice(
+      FilesModule,
+      'Files E2E',
+      (config) => config.filesPort,
     );
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -46,6 +54,7 @@ describe('API Gateway (e2e)', () => {
     await app?.close();
     await usersMicroservice?.close();
     await postsMicroservice?.close();
+    await filesMicroservice?.close();
   });
 
   it('GET /health should return gateway health', async () => {
@@ -65,6 +74,13 @@ describe('API Gateway (e2e)', () => {
       .expect((response) => {
         expect(Array.isArray(response.body)).toBe(true);
       });
+  });
+
+  it('GET /files/health should proxy request to Files microservice', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/files/health')
+      .expect(200)
+      .expect('OK');
   });
 
   it('GET /posts should proxy request to Posts microservice', async () => {

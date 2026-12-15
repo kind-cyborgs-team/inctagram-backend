@@ -46,6 +46,16 @@ export class EnvironmentVariables {
   @IsString()
   @MinLength(1)
   POSTS_HOST?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  FILES_PORT?: number;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  FILES_HOST?: string;
 }
 
 export const validateEnvironment = (

@@ -87,4 +87,20 @@ export class CoreConfig {
       }) ?? '127.0.0.1' //0.0.0.0 ?
     );
   }
+
+  get filesPort(): number {
+    return (
+      this.configService.get('FILES_PORT', {
+        infer: true,
+      }) ?? 3003
+    );
+  }
+
+  get filesHost(): string {
+    return (
+      this.configService.get('FILES_HOST', {
+        infer: true,
+      }) ?? '127.0.0.1' //0.0.0.0 ?
+    );
+  }
 }
