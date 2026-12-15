@@ -2,7 +2,7 @@ import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 
 import { CreatePostDto } from '@app/common/dto/posts/create-post.dto';
-import { UpdatePostDto } from '@app/common/dto/posts/update-post.dto';
+import type { UpdatePostPayload } from '@app/common/dto/posts/update-post.dto';
 import { POSTS_PATTERNS } from '@app/common/messaging/posts.patterns';
 
 import { PostsService } from './posts.service';
@@ -32,7 +32,7 @@ export class PostsController {
   }
 
   @MessagePattern(POSTS_PATTERNS.UPDATE)
-  update(@Payload() data: { id: string; dto: UpdatePostDto }) {
+  update(@Payload() data: UpdatePostPayload) {
     return this.postsService.update(data.id, data.dto);
   }
 

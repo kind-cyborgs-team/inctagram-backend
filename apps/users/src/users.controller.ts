@@ -2,7 +2,7 @@ import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 
 import { CreateUserDto } from '@app/common/dto/users/create-user.dto';
-import { UpdateUserDto } from '@app/common/dto/users/update-user.dto';
+import type { UpdateUserPayload } from '@app/common/dto/users/update-user.dto';
 import { USERS_PATTERNS } from '@app/common/messaging/users.patterns';
 
 import { UsersService } from './users.service';
@@ -32,7 +32,7 @@ export class UsersController {
   }
 
   @MessagePattern(USERS_PATTERNS.UPDATE)
-  update(@Payload() data: { id: string; dto: UpdateUserDto }) {
+  update(@Payload() data: UpdateUserPayload) {
     return this.usersService.update(data.id, data.dto);
   }
 
