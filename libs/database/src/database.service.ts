@@ -18,9 +18,11 @@ export class DatabaseService
 
     const adapter = new PrismaPg({
       connectionString,
-      max: 2,
+      // Пул без активных запросов не должен удерживать процесс.
+      // Иначе Jest остаётся живым после закрытия приложений.
       // Пул без активных запросов не должен удерживать процесс Jest.
       allowExitOnIdle: true,
+      max: 2,
       keepAlive: true,
       keepAliveInitialDelayMillis: 10_000,
       // Простаивающее соединение удалённая база закрывает сама.

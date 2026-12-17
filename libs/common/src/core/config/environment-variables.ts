@@ -73,6 +73,16 @@ export class EnvironmentVariables {
   @MinLength(1)
   @IsTcpClientHost()
   POSTS_HOST?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  FILES_PORT?: number;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  FILES_HOST?: string;
 }
 
 export const validateEnvironment = (
