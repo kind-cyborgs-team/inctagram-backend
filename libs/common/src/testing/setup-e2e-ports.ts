@@ -2,10 +2,10 @@ import { createServer } from 'net';
 
 /**
  * E2E поднимает те же TCP-микросервисы, что и `yarn start:dev`.
- * Если занять их обычные порты (3001 и 3002), тест упадёт с EADDRINUSE,
+ * Если занять их обычные порты (3001–3003), тест упадёт с EADDRINUSE,
  * пока dev-сервер запущен. Поэтому до старта тестов выбираем свободные порты.
  *
- * Делать это в beforeAll уже поздно: Nest читает process.env при инициализации
+ * Делать это в beforeAll уже поздно: Nest читает process.env в момент импорта
  * ConfigModule, а импорт спеки происходит раньше beforeAll. Jest вызывает
  * этот файл из setupFilesAfterEnv как раз до импорта спеки.
  */
@@ -46,10 +46,11 @@ const reserveTcpPort = (): Promise<number> =>
 const setupE2ePorts = async (): Promise<void> => {
   // Эти переменные читают и тестовые микросервисы, и API Gateway.
   // Одинаковые значения нужны, чтобы шлюз стучался именно в процессы теста.
-  process.env.USERS_HOST = '127.0.0.1';
-  process.env.POSTS_HOST = '127.0.0.1';
   process.env.USERS_PORT = String(await reserveTcpPort());
   process.env.POSTS_PORT = String(await reserveTcpPort());
+  process.env.FILES_PORT = String(await reserveTcpPort());
+//   process.env.USERS_HOST = '127.0.0.1';
+//   process.env.POSTS_HOST = '127.0.0.1';
 };
 
 // Jest ждёт setup-файл, только если наружу экспортирована сама функция.
