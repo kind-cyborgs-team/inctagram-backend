@@ -5,6 +5,7 @@ import {
   Get,
   Inject,
   Param,
+  ParseUUIDPipe,
   Post,
   Put,
 } from '@nestjs/common';
@@ -13,7 +14,10 @@ import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 
 import { CreatePostDto } from '@app/common/dto/posts/create-post.dto';
-import { UpdatePostDto } from '@app/common/dto/posts/update-post.dto';
+import {
+  UpdatePostDto,
+  UpdatePostPayload,
+} from '@app/common/dto/posts/update-post.dto';
 import { handleRpcError } from '@app/common/exceptions';
 import { POSTS_PATTERNS } from '@app/common/messaging/posts.patterns';
 import { POSTS_SERVICE } from '@app/common/messaging/service-tokens';
@@ -47,7 +51,7 @@ export class PostsController {
   }
 
   @Get(':id')
-  findById(@Param('id') id: string) {
+  findById(@Param('id', ParseUUIDPipe) id: string) {
     return firstValueFrom(
       this.postsClient
         .send(POSTS_PATTERNS.FIND_BY_ID, id)
@@ -56,16 +60,18 @@ export class PostsController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() dto: UpdatePostDto) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdatePostDto) {
+    const payload: UpdatePostPayload = { id, dto };
+
     return firstValueFrom(
       this.postsClient
-        .send(POSTS_PATTERNS.UPDATE, { id, dto })
+        .send(POSTS_PATTERNS.UPDATE, payload)
         .pipe(handleRpcError()),
     );
   }
 
   @Delete(':id')
-  delete(@Param('id') id: string) {
+  delete(@Param('id', ParseUUIDPipe) id: string) {
     return firstValueFrom(
       this.postsClient.send(POSTS_PATTERNS.DELETE, id).pipe(handleRpcError()),
     );

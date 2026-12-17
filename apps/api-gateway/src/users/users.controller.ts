@@ -5,6 +5,7 @@ import {
   Get,
   Inject,
   Param,
+  ParseUUIDPipe,
   Post,
   Put,
 } from '@nestjs/common';
@@ -13,7 +14,10 @@ import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 
 import { CreateUserDto } from '@app/common/dto/users/create-user.dto';
-import { UpdateUserDto } from '@app/common/dto/users/update-user.dto';
+import {
+  UpdateUserDto,
+  UpdateUserPayload,
+} from '@app/common/dto/users/update-user.dto';
 import { handleRpcError } from '@app/common/exceptions';
 import { USERS_SERVICE } from '@app/common/messaging/service-tokens';
 import { USERS_PATTERNS } from '@app/common/messaging/users.patterns';
@@ -47,7 +51,7 @@ export class UsersController {
   }
 
   @Get(':id')
-  findById(@Param('id') id: string) {
+  findById(@Param('id', ParseUUIDPipe) id: string) {
     return firstValueFrom(
       this.usersClient
         .send(USERS_PATTERNS.FIND_BY_ID, id)
@@ -56,16 +60,18 @@ export class UsersController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto) {
+    const payload: UpdateUserPayload = { id, dto };
+
     return firstValueFrom(
       this.usersClient
-        .send(USERS_PATTERNS.UPDATE, { id, dto })
+        .send(USERS_PATTERNS.UPDATE, payload)
         .pipe(handleRpcError()),
     );
   }
 
   @Delete(':id')
-  delete(@Param('id') id: string) {
+  delete(@Param('id', ParseUUIDPipe) id: string) {
     return firstValueFrom(
       this.usersClient.send(USERS_PATTERNS.DELETE, id).pipe(handleRpcError()),
     );

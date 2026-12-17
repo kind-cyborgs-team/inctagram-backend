@@ -4,12 +4,28 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Max,
   Min,
   MinLength,
+  ValidateBy,
+  ValidationArguments,
   validateSync,
 } from 'class-validator';
 
+import { isListenOnlyHost } from '../tcp-address';
 import { Environments } from './environment';
+
+function IsTcpClientHost(): PropertyDecorator {
+  return ValidateBy({
+    name: 'isTcpClientHost',
+    validator: {
+      validate: (value: unknown): boolean =>
+        typeof value === 'string' && !isListenOnlyHost(value),
+      defaultMessage: (args: ValidationArguments): string =>
+        `${args.property} must be a hostname or IP of the microservice. 0.0.0.0 only tells the server to listen on all interfaces; a client that uses it connects to itself. Use 127.0.0.1 on the same machine, or the service hostname otherwise.`,
+    },
+  });
+}
 
 export class EnvironmentVariables {
   @IsEnum(Environments)
@@ -26,25 +42,36 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(65535)
   API_GATEWAY_PORT?: number;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  TCP_LISTEN_HOST?: string;
 
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(65535)
   USERS_PORT?: number;
 
   @IsOptional()
   @IsString()
   @MinLength(1)
+  @IsTcpClientHost()
   USERS_HOST?: string;
+
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(65535)
   POSTS_PORT?: number;
 
   @IsOptional()
   @IsString()
   @MinLength(1)
+  @IsTcpClientHost()
   POSTS_HOST?: string;
 
   @IsOptional()

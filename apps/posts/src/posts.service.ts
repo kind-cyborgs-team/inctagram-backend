@@ -14,11 +14,7 @@ export class PostsService {
       data: {
         title: dto.title,
         content: dto.content,
-        user: {
-          connect: {
-            id: dto.userId,
-          },
-        },
+        userId: dto.userId,
       },
       include: {
         user: true,
@@ -58,26 +54,26 @@ export class PostsService {
   async update(id: string, dto: UpdatePostDto) {
     await this.findById(id);
 
-    return this.databaseService.post.update({
+    // include на записи открывает транзакцию. Удалённый пулер её не завершает,
+    // и запрос висит до таймаута.
+    await this.databaseService.post.update({
       where: { id },
       data: {
         title: dto.title,
         content: dto.content,
       },
-      include: {
-        user: true,
-      },
     });
+
+    return this.findById(id);
   }
 
   async delete(id: string) {
-    await this.findById(id);
+    const post = await this.findById(id);
 
-    return this.databaseService.post.delete({
+    await this.databaseService.post.delete({
       where: { id },
-      include: {
-        user: true,
-      },
     });
+
+    return post;
   }
 }

@@ -49,6 +49,8 @@ const setupE2ePorts = async (): Promise<void> => {
   process.env.USERS_PORT = String(await reserveTcpPort());
   process.env.POSTS_PORT = String(await reserveTcpPort());
   process.env.FILES_PORT = String(await reserveTcpPort());
+//   process.env.USERS_HOST = '127.0.0.1';
+//   process.env.POSTS_HOST = '127.0.0.1';
 };
 
 // Jest ждёт setup-файл, только если наружу экспортирована сама функция.

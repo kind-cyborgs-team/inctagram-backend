@@ -1,37 +1,20 @@
 import { HttpException, HttpStatus, Logger } from '@nestjs/common';
 
-import {
-  DomainExceptionCode,
-  ErrorResponseBody,
-  Extension,
-} from './domain-exception';
+import { TimeoutError } from 'rxjs';
+
+import { ErrorResponseBody, Extension } from './domain-exception';
+import { mapDomainCodeToHttpStatus } from './map-domain-code-to-http-status';
 import { isRpcErrorPayload } from './rpc-error';
 
 const logger = new Logger('RpcExceptionMapper');
 
-function mapDomainCodeToHttpStatus(code: DomainExceptionCode): HttpStatus {
-  switch (code) {
-    case DomainExceptionCode.NotFound:
-      return HttpStatus.NOT_FOUND;
-
-    case DomainExceptionCode.BadRequest:
-    case DomainExceptionCode.ValidationError:
-    case DomainExceptionCode.EmailNotConfirmed:
-    case DomainExceptionCode.ConfirmationCodeExpired:
-    case DomainExceptionCode.PasswordRecoveryCodeExpired:
-      return HttpStatus.BAD_REQUEST;
-
-    case DomainExceptionCode.Forbidden:
-      return HttpStatus.FORBIDDEN;
-
-    case DomainExceptionCode.Unauthorized:
-      return HttpStatus.UNAUTHORIZED;
-
-    case DomainExceptionCode.InternalServerError:
-    default:
-      return HttpStatus.INTERNAL_SERVER_ERROR;
-  }
-}
+const UNAVAILABLE_ERROR_CODES = new Set([
+  'ECONNREFUSED',
+  'ECONNRESET',
+  'EHOSTUNREACH',
+  'ENOTFOUND',
+  'ETIMEDOUT',
+]);
 
 function createErrorResponse(message: string): ErrorResponseBody {
   return {
@@ -39,7 +22,28 @@ function createErrorResponse(message: string): ErrorResponseBody {
   };
 }
 
+function isServiceUnavailableError(error: unknown): boolean {
+  if (error instanceof TimeoutError) {
+    return true;
+  }
+
+  if (typeof error !== 'object' || error === null || !('code' in error)) {
+    return false;
+  }
+
+  return (
+    typeof error.code === 'string' && UNAVAILABLE_ERROR_CODES.has(error.code)
+  );
+}
+
 export function mapRpcErrorToHttpException(exception: unknown): HttpException {
+  if (isServiceUnavailableError(exception)) {
+    return new HttpException(
+      createErrorResponse('Service unavailable'),
+      HttpStatus.SERVICE_UNAVAILABLE,
+    );
+  }
+
   if (!isRpcErrorPayload(exception)) {
     logger.error(
       'Unexpected error received from TCP microservice',
