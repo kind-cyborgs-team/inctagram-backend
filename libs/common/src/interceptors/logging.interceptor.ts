@@ -17,7 +17,15 @@ export class LoggingInterceptor implements NestInterceptor {
     const contextType = context.getType<string>();
     const controller = context.getClass().name;
     const handler = context.getHandler().name;
-    const requestId = `${contextType}:${controller}.${handler}`;
+    const httpRequest =
+      contextType === 'http'
+        ? context.switchToHttp().getRequest<{ method?: string; url?: string }>()
+        : undefined;
+    const httpLabel =
+      httpRequest?.method && httpRequest.url
+        ? `${httpRequest.method} ${httpRequest.url} `
+        : '';
+    const requestId = `${httpLabel}${contextType}:${controller}.${handler}`;
 
     this.logger.log(`[${requestId}] Request started`);
 

@@ -29,6 +29,9 @@ export async function createTcpMicroservice(
 
   const config = configApp.get(CoreConfig);
   const port = getPort(config);
+  // Слушаем отдельно от адреса клиента: 0.0.0.0 принимает соединения,
+  // а Gateway подключается к usersHost/postsHost.
+  const host = config.tcpListenHost;
 
   await configApp.close();
 
@@ -37,7 +40,7 @@ export async function createTcpMicroservice(
     await NestFactory.createMicroservice<MicroserviceOptions>(module, {
       transport: Transport.TCP,
       options: {
-        host: '0.0.0.0',
+        host,
         port,
       },
     });
@@ -67,6 +70,6 @@ export async function createTcpMicroservice(
 
   await microservice.listen();
 
-  logger.log(`TCP microservice is listening on port ${port}`);
+  logger.log(`TCP microservice is listening on ${host}:${port}`);
   return microservice;
 }
