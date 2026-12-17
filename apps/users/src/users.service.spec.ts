@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { DomainExceptionCode } from '@app/common/exceptions';
 import { DatabaseService } from '@app/database';
 
+import { Prisma } from '../../../generated/prisma/client';
 import { UsersService } from './users.service';
 
 describe('UsersService', () => {
@@ -35,18 +36,59 @@ describe('UsersService', () => {
   });
 
   describe('create', () => {
+    const createUserDto = {
+      login: 'test-user',
+    };
+
     it('should create a user', async () => {
-      const dto = { login: 'test-user' };
-      const expectedUser = { id: '1', login: 'test-user' };
+      const createdUser = {
+        id: 'user-id',
+        login: createUserDto.login,
+      };
 
-      databaseServiceMock.user.create.mockResolvedValue(expectedUser);
+      databaseServiceMock.user.create.mockResolvedValue(createdUser);
 
-      const result = await usersService.create(dto);
+      await expect(usersService.create(createUserDto)).resolves.toEqual(
+        createdUser,
+      );
 
       expect(databaseServiceMock.user.create).toHaveBeenCalledWith({
-        data: { login: 'test-user' },
+        data: {
+          login: createUserDto.login,
+        },
       });
-      expect(result).toEqual(expectedUser);
+    });
+
+    it('should throw Conflict DomainException when login already exists', async () => {
+      const prismaError = new Prisma.PrismaClientKnownRequestError(
+        'Unique constraint failed',
+        {
+          code: 'P2002',
+          clientVersion: 'test',
+        },
+      );
+
+      databaseServiceMock.user.create.mockRejectedValue(prismaError);
+
+      await expect(usersService.create(createUserDto)).rejects.toMatchObject({
+        code: DomainExceptionCode.Conflict,
+        errorsMessages: [
+          {
+            message: 'User with this login already exists',
+            field: 'login',
+          },
+        ],
+      });
+    });
+
+    it('should rethrow unknown database errors', async () => {
+      const databaseError = new Error('Database connection failed');
+
+      databaseServiceMock.user.create.mockRejectedValue(databaseError);
+
+      await expect(usersService.create(createUserDto)).rejects.toBe(
+        databaseError,
+      );
     });
   });
 

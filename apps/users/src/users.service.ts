@@ -2,19 +2,37 @@ import { Injectable } from '@nestjs/common';
 
 import { CreateUserDto } from '@app/common/dto/users/create-user.dto';
 import { UpdateUserDto } from '@app/common/dto/users/update-user.dto';
-import { DomainException, DomainExceptionCode } from '@app/common/exceptions';
-import { DatabaseService } from '@app/database';
+import {
+  DomainException,
+  DomainExceptionCode,
+  Extension,
+} from '@app/common/exceptions';
+import { DatabaseService, getPrismaErrorCode } from '@app/database';
 
 @Injectable()
 export class UsersService {
   constructor(private readonly databaseService: DatabaseService) {}
 
   async create(dto: CreateUserDto) {
-    return this.databaseService.user.create({
-      data: {
-        login: dto.login,
-      },
-    });
+    try {
+      return await this.databaseService.user.create({
+        data: {
+          login: dto.login,
+        },
+      });
+    } catch (error: unknown) {
+      if (getPrismaErrorCode(error) === 'P2002') {
+        throw new DomainException({
+          code: DomainExceptionCode.Conflict,
+          message: 'User with this login already exists',
+          errorsMessages: [
+            new Extension('User with this login already exists', 'login'),
+          ],
+        });
+      }
+
+      throw error;
+    }
   }
 
   async findAll() {

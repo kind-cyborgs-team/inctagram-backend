@@ -113,7 +113,8 @@ export class CoreConfig {
     return (
       this.configService.get('FILES_HOST', {
         infer: true,
-      }) ?? '127.0.0.1' //0.0.0.0 ?
+      }),
+      'FILES_HOST'
     );
   }
 }
