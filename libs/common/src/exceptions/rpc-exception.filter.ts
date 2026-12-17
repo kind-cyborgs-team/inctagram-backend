@@ -8,6 +8,7 @@ import {
   DomainExceptionCode,
   Extension,
 } from './domain-exception';
+import { mapPrismaException } from './prisma-exception.mapper';
 import { RpcErrorPayload, isRpcErrorPayload } from './rpc-error';
 
 @Catch()
@@ -39,6 +40,12 @@ export class RpcExceptionsFilter extends BaseRpcExceptionFilter {
       };
 
       return super.catch(new RpcException(payload), host);
+    }
+
+    const mappedException = mapPrismaException(exception);
+
+    if (mappedException) {
+      return this.catch(mappedException, host);
     }
 
     const message =

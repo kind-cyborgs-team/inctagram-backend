@@ -271,13 +271,12 @@ describe('API Gateway (e2e)', () => {
         .send({ login: nextLogin, extra: true })
         .expect(400);
 
-      // Уникальный login Prisma отдаёт как ошибку запроса, фильтр превращает её в 500.
       await requestWithRetry(
         () =>
           request(app.getHttpServer())
             .post('/api/v1/users')
             .send({ login: nextLogin }),
-        500,
+        409,
       );
 
       await requestWithRetry(
@@ -344,14 +343,13 @@ describe('API Gateway (e2e)', () => {
       expect(updatedPost.title).toBe('Updated');
       expect(updatedPost.content).toBeNull();
 
-      // Нет автора: Prisma нарушает внешний ключ и отдаёт ошибку запроса, фильтр отвечает 500.
       await requestWithRetry(
         () =>
           request(app.getHttpServer()).post('/api/v1/posts').send({
             title: 'Missing author',
             userId: nonExistentId,
           }),
-        500,
+        400,
       );
 
       await requestWithRetry(

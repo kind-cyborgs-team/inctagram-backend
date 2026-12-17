@@ -5,6 +5,7 @@ export enum DomainExceptionCode {
   InternalServerError = 3,
   Forbidden = 4,
   ValidationError = 5,
+  Conflict = 6,
 
   // Auth
   Unauthorized = 11,

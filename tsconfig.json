@@ -40,7 +40,6 @@
       "@app/database/*": [
         "./libs/database/src/*"
       ]
-    },
-    "baseUrl": "./"
+    }
   }
 }

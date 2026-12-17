@@ -20,13 +20,12 @@ export class DatabaseService
       connectionString,
       // Пул без активных запросов не должен удерживать процесс.
       // Иначе Jest остаётся живым после закрытия приложений.
-      // Пул без активных запросов не должен удерживать процесс Jest.
+      max: 2, // можем добавиться больше, если будет много параллельных запросов
       allowExitOnIdle: true,
-      max: 2,
       keepAlive: true,
       keepAliveInitialDelayMillis: 10_000,
       // Простаивающее соединение удалённая база закрывает сама.
-      idleTimeoutMillis: 1_000,
+      idleTimeoutMillis: 1_000, // 1 секунда очень мало, соединения могут закрываться, но это не критично, т.к. Prisma сама переподключается.
       maxLifetimeSeconds: 30,
       // Уснувшая база поднимается дольше нескольких секунд.
       connectionTimeoutMillis: 20_000,
