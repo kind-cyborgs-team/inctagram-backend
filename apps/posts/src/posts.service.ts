@@ -1,9 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
+import { DomainException, DomainExceptionCode } from '@app/common';
+import { CreatePostDto } from '@app/common/dto/posts/create-post.dto';
+import { UpdatePostDto } from '@app/common/dto/posts/update-post.dto';
 import { DatabaseService } from '@app/database';
-
-import { CreatePostDto } from './dto/create-post.dto';
-import { UpdatePostDto } from './dto/update-post.dto';
 
 @Injectable()
 export class PostsService {
@@ -14,11 +14,7 @@ export class PostsService {
       data: {
         title: dto.title,
         content: dto.content,
-        user: {
-          connect: {
-            id: dto.userId,
-          },
-        },
+        userId: dto.userId,
       },
       include: {
         user: true,
@@ -46,7 +42,10 @@ export class PostsService {
     });
 
     if (!post) {
-      throw new NotFoundException(`Post with ID ${id} not found`);
+      throw new DomainException({
+        code: DomainExceptionCode.NotFound,
+        message: `Post with ID ${id} not found`,
+      });
     }
 
     return post;
@@ -55,26 +54,26 @@ export class PostsService {
   async update(id: string, dto: UpdatePostDto) {
     await this.findById(id);
 
-    return this.databaseService.post.update({
+    // include на записи открывает транзакцию. Удалённый пулер её не завершает,
+    // и запрос висит до таймаута.
+    await this.databaseService.post.update({
       where: { id },
       data: {
         title: dto.title,
         content: dto.content,
       },
-      include: {
-        user: true,
-      },
     });
+
+    return this.findById(id);
   }
 
   async delete(id: string) {
-    await this.findById(id);
+    const post = await this.findById(id);
 
-    return this.databaseService.post.delete({
+    await this.databaseService.post.delete({
       where: { id },
-      include: {
-        user: true,
-      },
     });
+
+    return post;
   }
 }

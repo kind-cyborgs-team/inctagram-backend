@@ -1,48 +1,43 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-} from '@nestjs/common';
+import { Controller } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { CreateUserDto } from '@app/common/dto/users/create-user.dto';
+import type { UpdateUserPayload } from '@app/common/dto/users/update-user.dto';
+import { USERS_PATTERNS } from '@app/common/messaging/users.patterns';
+
 import { UsersService } from './users.service';
 
-@Controller('users')
+@Controller()
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Get('health')
+  @MessagePattern(USERS_PATTERNS.HEALTH)
   getHealth(): string {
     return 'OK';
   }
 
-  @Post()
-  create(@Body() dto: CreateUserDto) {
+  @MessagePattern(USERS_PATTERNS.CREATE)
+  create(@Payload() dto: CreateUserDto) {
     return this.usersService.create(dto);
   }
 
-  @Get()
+  @MessagePattern(USERS_PATTERNS.FIND_ALL)
   findAll() {
     return this.usersService.findAll();
   }
 
-  @Get(':id')
-  findById(@Param('id') id: string) {
+  @MessagePattern(USERS_PATTERNS.FIND_BY_ID)
+  findById(@Payload() id: string) {
     return this.usersService.findById(id);
   }
 
-  @Put(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
-    return this.usersService.update(id, dto);
+  @MessagePattern(USERS_PATTERNS.UPDATE)
+  update(@Payload() data: UpdateUserPayload) {
+    return this.usersService.update(data.id, data.dto);
   }
 
-  @Delete(':id')
-  delete(@Param('id') id: string) {
+  @MessagePattern(USERS_PATTERNS.DELETE)
+  delete(@Payload() id: string) {
     return this.usersService.delete(id);
   }
 }

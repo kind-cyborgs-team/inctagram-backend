@@ -1,48 +1,43 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-} from '@nestjs/common';
+import { Controller } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 
-import { CreatePostDto } from './dto/create-post.dto';
-import { UpdatePostDto } from './dto/update-post.dto';
+import { CreatePostDto } from '@app/common/dto/posts/create-post.dto';
+import type { UpdatePostPayload } from '@app/common/dto/posts/update-post.dto';
+import { POSTS_PATTERNS } from '@app/common/messaging/posts.patterns';
+
 import { PostsService } from './posts.service';
 
-@Controller('posts')
+@Controller()
 export class PostsController {
   constructor(private readonly postsService: PostsService) {}
 
-  @Get('health')
+  @MessagePattern(POSTS_PATTERNS.HEALTH)
   getHealth(): string {
     return 'OK';
   }
 
-  @Post()
-  create(@Body() dto: CreatePostDto) {
+  @MessagePattern(POSTS_PATTERNS.CREATE)
+  create(@Payload() dto: CreatePostDto) {
     return this.postsService.create(dto);
   }
 
-  @Get()
+  @MessagePattern(POSTS_PATTERNS.FIND_ALL)
   findAll() {
     return this.postsService.findAll();
   }
 
-  @Get(':id')
-  findById(@Param('id') id: string) {
+  @MessagePattern(POSTS_PATTERNS.FIND_BY_ID)
+  findById(@Payload() id: string) {
     return this.postsService.findById(id);
   }
 
-  @Put(':id')
-  update(@Param('id') id: string, @Body() dto: UpdatePostDto) {
-    return this.postsService.update(id, dto);
+  @MessagePattern(POSTS_PATTERNS.UPDATE)
+  update(@Payload() data: UpdatePostPayload) {
+    return this.postsService.update(data.id, data.dto);
   }
 
-  @Delete(':id')
-  delete(@Param('id') id: string) {
+  @MessagePattern(POSTS_PATTERNS.DELETE)
+  delete(@Payload() id: string) {
     return this.postsService.delete(id);
   }
 }

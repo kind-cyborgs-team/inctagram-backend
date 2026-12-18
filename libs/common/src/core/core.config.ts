@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 
 import { Environments } from './config/environment';
 import { EnvironmentVariables } from './config/environment-variables';
+import { TCP_LISTEN_HOST, resolveTcpClientHost } from './tcp-address';
 
 @Injectable()
 export class CoreConfig {
@@ -64,11 +65,56 @@ export class CoreConfig {
     );
   }
 
+  get tcpListenHost(): string {
+    const host = this.configService
+      .get('TCP_LISTEN_HOST', {
+        infer: true,
+      })
+      ?.trim();
+
+    return host || TCP_LISTEN_HOST;
+  }
+
+  get usersHost(): string {
+    return resolveTcpClientHost(
+      this.configService.get('USERS_HOST', {
+        infer: true,
+      }),
+      'USERS_HOST',
+    );
+  }
+
   get postsPort(): number {
     return (
       this.configService.get('POSTS_PORT', {
         infer: true,
       }) ?? 3002
+    );
+  }
+
+  get postsHost(): string {
+    return resolveTcpClientHost(
+      this.configService.get('POSTS_HOST', {
+        infer: true,
+      }),
+      'POSTS_HOST',
+    );
+  }
+
+  get filesPort(): number {
+    return (
+      this.configService.get('FILES_PORT', {
+        infer: true,
+      }) ?? 3003
+    );
+  }
+
+  get filesHost(): string {
+    return resolveTcpClientHost(
+      this.configService.get('FILES_HOST', {
+        infer: true,
+      }),
+      'FILES_HOST',
     );
   }
 }

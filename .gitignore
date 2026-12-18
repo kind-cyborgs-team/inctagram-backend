@@ -51,7 +51,7 @@ prisma/*.db-journal
 .yarn/install-state.gz
 .pnp.*
 
-/generated/prisma
+generated/prisma
 # Prisma AI skills
 /.agents/
 /.claude/
