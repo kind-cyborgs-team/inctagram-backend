@@ -110,11 +110,11 @@ export class CoreConfig {
   }
 
   get filesHost(): string {
-    return (
+    return resolveTcpClientHost(
       this.configService.get('FILES_HOST', {
         infer: true,
       }),
-      'FILES_HOST'
+      'FILES_HOST',
     );
   }
 }
