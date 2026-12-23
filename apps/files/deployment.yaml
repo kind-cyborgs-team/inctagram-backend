@@ -45,7 +45,7 @@ spec:
                  secretKeyRef:
                    name: files-backend-production-config-secret
                    key: DIRECT_URL
-                   - name: S3_REGION
+             - name: S3_REGION
                valueFrom:
                  secretKeyRef:
                    name: files-backend-production-config-secret
