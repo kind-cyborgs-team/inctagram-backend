@@ -36,24 +36,6 @@ export class FilesController {
 
     // TODO: Get userId from authenticated user once authorization is implemented.
 
-    const { s3Key, url, bucket } = await this.filesService.uploadToS3(file);
-
-    await this.filesService.notifyFilesService({
-      s3Key,
-      mimetype: file.mimetype,
-      originalName: file.originalname,
-      size: file.size,
-      bucket,
-      url,
-      // ownerUserId: userId, // TODO: Add ownerUserId once authentication is implemented
-    });
-
-    return {
-      s3Key,
-      url,
-      mimetype: file.mimetype,
-      originalName: file.originalname,
-      size: file.size,
-    };
+    return await this.filesService.uploadAndNotify(file);
   }
 }
