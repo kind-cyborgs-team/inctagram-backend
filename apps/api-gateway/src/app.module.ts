@@ -59,8 +59,8 @@ import { UsersController } from './users/users.controller';
   ],
   controllers: [
     AppController,
-    UsersController,
     PostsController,
+    UsersController,
     FilesController,
   ],
   providers: [AppService],

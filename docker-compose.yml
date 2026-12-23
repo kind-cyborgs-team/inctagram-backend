@@ -1,0 +1,50 @@
+services:
+  minio:
+    build:
+      context: ./docker/minio
+      args:
+        BIN: minio
+        VERSION: RELEASE.2025-09-07T16-13-09Z
+    image: inctagram-minio:latest
+    pull_policy: build
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  minio-init:
+    build:
+      context: ./docker/minio
+      args:
+        BIN: mc
+        VERSION: RELEASE.2025-09-07T16-13-09Z
+    image: inctagram-mc:latest
+    pull_policy: build
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        set -e
+        until mc alias set local http://minio:9000 minioadmin minioadmin; do
+          sleep 1
+        done
+        mc mb -p local/inctagram-files || true
+        echo "MinIO bucket inctagram-files is ready"
+
+volumes:
+  minio_data:
+  

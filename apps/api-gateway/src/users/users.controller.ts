@@ -22,7 +22,10 @@ import { handleRpcError } from '@app/common/exceptions';
 import { USERS_SERVICE } from '@app/common/messaging/service-tokens';
 import { USERS_PATTERNS } from '@app/common/messaging/users.patterns';
 
+import { UserSwaggerDecorators } from './users.swagger.decorators';
+
 @Controller('users')
+@UserSwaggerDecorators.apiTags()
 export class UsersController {
   constructor(
     @Inject(USERS_SERVICE)
@@ -37,6 +40,7 @@ export class UsersController {
   }
 
   @Post()
+  @UserSwaggerDecorators.create()
   create(@Body() dto: CreateUserDto) {
     return firstValueFrom(
       this.usersClient.send(USERS_PATTERNS.CREATE, dto).pipe(handleRpcError()),
@@ -44,6 +48,7 @@ export class UsersController {
   }
 
   @Get()
+  @UserSwaggerDecorators.findAll()
   findAll() {
     return firstValueFrom(
       this.usersClient.send(USERS_PATTERNS.FIND_ALL, {}).pipe(handleRpcError()),
@@ -51,6 +56,7 @@ export class UsersController {
   }
 
   @Get(':id')
+  @UserSwaggerDecorators.findById()
   findById(@Param('id', ParseUUIDPipe) id: string) {
     return firstValueFrom(
       this.usersClient
@@ -60,6 +66,7 @@ export class UsersController {
   }
 
   @Put(':id')
+  @UserSwaggerDecorators.update()
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto) {
     const payload: UpdateUserPayload = { id, dto };
 
@@ -71,6 +78,7 @@ export class UsersController {
   }
 
   @Delete(':id')
+  @UserSwaggerDecorators.delete()
   delete(@Param('id', ParseUUIDPipe) id: string) {
     return firstValueFrom(
       this.usersClient.send(USERS_PATTERNS.DELETE, id).pipe(handleRpcError()),
