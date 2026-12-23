@@ -117,4 +117,50 @@ export class CoreConfig {
       'FILES_HOST',
     );
   }
+
+  get s3Region(): string {
+    return (
+      this.configService.get('S3_REGION', {
+        infer: true,
+      }) ?? 'us-east-1'
+    );
+  }
+
+  get s3AccessKeyId(): string {
+    return (
+      this.configService.get('S3_ACCESS_KEY_ID', {
+        infer: true,
+      }) ?? ''
+    );
+  }
+
+  get s3SecretAccessKey(): string {
+    return (
+      this.configService.get('S3_SECRET_ACCESS_KEY', {
+        infer: true,
+      }) ?? ''
+    );
+  }
+
+  get s3Bucket(): string {
+    return (
+      this.configService.get('S3_BUCKET', {
+        infer: true,
+      }) ?? ''
+    );
+  }
+
+  get s3Endpoint(): string | undefined {
+    return this.configService.get('S3_ENDPOINT', {
+      infer: true,
+    });
+  }
+
+  get s3ForcePathStyle(): boolean {
+    return (
+      this.configService.get('S3_FORCE_PATH_STYLE', {
+        infer: true,
+      }) ?? false
+    );
+  }
 }

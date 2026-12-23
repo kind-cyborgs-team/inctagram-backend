@@ -1,7 +1,5 @@
 // This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// learn more in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
   provider = "prisma-client"
@@ -19,6 +17,7 @@ model User {
   updatedAt DateTime @updatedAt
 
   posts     Post[]
+  files     File[]
 }
 
 model Post {
@@ -30,4 +29,18 @@ model Post {
 
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model File {
+  id           String   @id @default(uuid())
+  s3Key        String   @unique
+  mimetype     String
+  originalName String
+  size         Int
+  bucket       String
+  url          String
+  ownerUserId  String?
+  ownerUser    User?     @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }

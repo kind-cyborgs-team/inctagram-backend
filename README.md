@@ -8,6 +8,7 @@ Backend часть проекта Inctagram, построенная на **NestJ
 - NestJS 11
 - TypeScript
 - PostgreSQL
+- MinIO (for local S3 storage)
 - Prisma ORM 7
 - Yarn 1
 - Docker
@@ -24,7 +25,8 @@ inctagram-backend/
 ├── apps/
 │   ├── api-gateway/    # API Gateway
 │   ├── users/          # Users microservice
-│   └── posts/          # Posts microservice
+│   ├── posts/          # Posts microservice
+│   └── files/          # Files microservice
 │
 ├── libs/
 │   ├── common/         # Shared modules, configs, filters
@@ -44,6 +46,7 @@ inctagram-backend/
 | API Gateway | Entry point for external API requests |
 | Users | User-related functionality |
 | Posts | Posts-related functionality |
+| Files | File metadata management and S3 coordination |
 
 Shared libraries provide reusable infrastructure and common functionality across applications.
 
@@ -88,6 +91,7 @@ NODE_ENV=
 API_GATEWAY_PORT=
 USERS_PORT=
 POSTS_PORT=
+FILES_PORT=
 ```
 
 `DATABASE_URL` is used for database connections through the connection pool
@@ -116,6 +120,7 @@ Run individual applications:
 yarn start:dev:api-gateway
 yarn start:dev:users
 yarn start:dev:posts
+yarn start:dev:files
 ```
 
 ## Available Scripts
@@ -127,6 +132,7 @@ yarn build
 yarn build:api-gateway
 yarn build:users
 yarn build:posts
+yarn build:files
 ```
 
 ### Production
@@ -136,6 +142,7 @@ yarn start:prod
 yarn start:prod:api-gateway
 yarn start:prod:users
 yarn start:prod:posts
+yarn start:prod:files
 ```
 
 ### Testing
@@ -148,6 +155,7 @@ yarn test
 yarn test:api-gateway
 yarn test:users
 yarn test:posts
+yarn test:files
 yarn test:libs
 
 # E2E tests
@@ -238,7 +246,8 @@ Each application has an independent Dockerfile:
 apps/
 ├── api-gateway/Dockerfile
 ├── users/Dockerfile
-└── posts/Dockerfile
+├── posts/Dockerfile
+└── files/Dockerfile
 ```
 
 Docker images are built independently, allowing each microservice to be deployed separately.
