@@ -8,12 +8,14 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import { FilesService } from './files.service';
+import { FileSwaggerDecorators } from './files.swagger.decorators';
 
 @Controller('files')
 export class FilesController {
   constructor(private readonly filesService: FilesService) {}
 
   @Post('upload')
+  @FileSwaggerDecorators.upload()
   @UseInterceptors(FileInterceptor('file'))
   async uploadFile(@UploadedFile() file: Express.Multer.File) {
     if (!file) {
