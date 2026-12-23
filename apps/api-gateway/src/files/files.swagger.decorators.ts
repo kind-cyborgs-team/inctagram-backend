@@ -23,7 +23,7 @@ export const FileSwaggerDecorators = {
             file: {
               type: 'string',
               format: 'binary',
-              description: 'The file to upload (JPEG or PNG, max 20MB)',
+              description: 'The file to upload (JPEG or PNG, max 10MB)',
             },
           },
           required: ['file'],

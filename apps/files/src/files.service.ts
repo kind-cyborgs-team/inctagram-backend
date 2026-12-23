@@ -1,32 +1,58 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { FileMetadata } from '@app/common/messaging/files.patterns';
+import { randomUUID } from 'node:crypto';
+import { extname } from 'node:path';
+
+import {
+  FileUploadRequest,
+  FileUploadResponse,
+} from '@app/common/messaging/files.patterns';
 import { DatabaseService } from '@app/database';
+
+import { S3Service } from './s3.service';
 
 @Injectable()
 export class FilesService {
   private readonly logger = new Logger(FilesService.name);
 
-  constructor(private readonly database: DatabaseService) {}
+  constructor(
+    private readonly database: DatabaseService,
+    private readonly s3: S3Service,
+  ) {}
 
-  async saveFileMetadata(metadata: FileMetadata): Promise<void> {
+  async upload({
+    bufferBase64,
+    ...meta
+  }: FileUploadRequest): Promise<FileUploadResponse> {
+    const s3Key = `uploads/${randomUUID()}${extname(meta.originalName).toLowerCase()}`;
+
+    const { bucket, url } = await this.s3.upload(
+      s3Key,
+      Buffer.from(bufferBase64, 'base64'),
+      meta.mimetype,
+    );
+
     try {
-      await this.database.file.create({
-        data: {
-          s3Key: metadata.s3Key,
-          mimetype: metadata.mimetype,
-          originalName: metadata.originalName,
-          size: metadata.size,
-          bucket: metadata.bucket,
-          url: metadata.url,
-          ...(metadata.ownerUserId && { ownerUserId: metadata.ownerUserId }),
-        },
+      const file = await this.database.file.create({
+        data: { ...meta, s3Key, bucket, url },
       });
-      this.logger.log(`Saved file metadata to database: ${metadata.s3Key}`);
+
+      return {
+        id: file.id,
+        s3Key,
+        url,
+        bucket,
+        mimetype: file.mimetype,
+        originalName: file.originalName,
+        size: file.size,
+      };
     } catch (error) {
-      this.logger.error(
-        `Failed to save file metadata: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      // Компенсация: запись в БД не создана, удаляем объект из хранилища.
+      await this.s3.delete(s3Key, bucket).catch((deleteError: unknown) => {
+        this.logger.error(
+          `Orphaned object ${s3Key} in ${bucket}: ${String(deleteError)}`,
+        );
+      });
       throw error;
     }
   }
