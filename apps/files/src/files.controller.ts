@@ -1,8 +1,8 @@
 import { Controller } from '@nestjs/common';
-import { MessagePattern } from '@nestjs/microservices';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 
 import { FILES_PATTERNS } from '@app/common/messaging/files.patterns';
-import type { FileMetadata } from '@app/common/messaging/files.patterns';
+import type { FileUploadRequest } from '@app/common/messaging/files.patterns';
 
 import { FilesService } from './files.service';
 
@@ -15,8 +15,8 @@ export class FilesController {
     return 'OK';
   }
 
-  @MessagePattern(FILES_PATTERNS.FILE_UPLOADED)
-  async handleFileUpload(metadata: FileMetadata): Promise<void> {
-    await this.filesService.saveFileMetadata(metadata);
+  @MessagePattern(FILES_PATTERNS.UPLOAD)
+  upload(@Payload() data: FileUploadRequest) {
+    return this.filesService.upload(data);
   }
 }

@@ -1,93 +1,55 @@
 import { BadRequestException } from '@nestjs/common';
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
+
+import { of } from 'rxjs';
+
+import { FILES_PATTERNS } from '@app/common/messaging/files.patterns';
+import { FILES_SERVICE } from '@app/common/messaging/service-tokens';
 
 import { FilesController } from './files.controller';
-import { FilesService } from './files.service';
 
-describe('FilesController', () => {
+describe('FilesController (gateway)', () => {
   let controller: FilesController;
+  const client = { send: jest.fn() };
 
-  const mockFilesService = {
-    uploadToS3: jest.fn(),
-    notifyFilesService: jest.fn(),
-  };
+  const file = {
+    originalname: 'test.png',
+    mimetype: 'image/png',
+    size: 4,
+    buffer: Buffer.from('test'),
+  } as Express.Multer.File;
 
   beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
+    jest.clearAllMocks();
+    const module = await Test.createTestingModule({
       controllers: [FilesController],
-      providers: [
-        {
-          provide: FilesService,
-          useValue: mockFilesService,
-        },
-      ],
+      providers: [{ provide: FILES_SERVICE, useValue: client }],
     }).compile();
 
-    controller = module.get<FilesController>(FilesController);
+    controller = module.get(FilesController);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
+  it('sends file to files service', async () => {
+    client.send.mockReturnValue(of({ id: '1' }));
 
-  describe('uploadFile', () => {
-    const validFile = {
-      originalname: 'test.png',
+    await expect(controller.uploadFile(file)).resolves.toEqual({ id: '1' });
+    expect(client.send).toHaveBeenCalledWith(FILES_PATTERNS.UPLOAD, {
+      originalName: 'test.png',
       mimetype: 'image/png',
-      size: 1024,
-      buffer: Buffer.from('test'),
-    } as Express.Multer.File;
-
-    it('should upload file successfully', async () => {
-      const s3Result = {
-        s3Key: 'uploads/test.png',
-        url: 'http://s3.com/uploads/test.png',
-        bucket: 'test-bucket',
-      };
-      mockFilesService.uploadToS3.mockResolvedValue(s3Result);
-      mockFilesService.notifyFilesService.mockResolvedValue(undefined);
-
-      const result = await controller.uploadFile(validFile);
-
-      expect(result).toEqual({
-        s3Key: s3Result.s3Key,
-        url: s3Result.url,
-        mimetype: validFile.mimetype,
-        originalName: validFile.originalname,
-        size: validFile.size,
-      });
-      expect(mockFilesService.uploadToS3).toHaveBeenCalledWith(validFile);
-      expect(mockFilesService.notifyFilesService).toHaveBeenCalled();
+      size: 4,
+      bufferBase64: file.buffer.toString('base64'),
     });
+  });
 
-    it('should throw error if file is not provided', async () => {
-      await expect(
-        controller.uploadFile(undefined as unknown as Express.Multer.File),
-      ).rejects.toThrow(new BadRequestException('File is required'));
-    });
+  it('rejects missing file', () => {
+    expect(() =>
+      controller.uploadFile(undefined as unknown as Express.Multer.File),
+    ).toThrow(BadRequestException);
+  });
 
-    it('should throw error if file type is invalid', async () => {
-      const invalidFile = {
-        ...validFile,
-        mimetype: 'application/pdf',
-      };
-
-      await expect(controller.uploadFile(invalidFile)).rejects.toThrow(
-        new BadRequestException(
-          'Invalid file type. Only JPEG and PNG are allowed.',
-        ),
-      );
-    });
-
-    it('should throw error if file size is too large', async () => {
-      const largeFile = {
-        ...validFile,
-        size: 21 * 1024 * 1024, // 21 MB
-      };
-
-      await expect(controller.uploadFile(largeFile)).rejects.toThrow(
-        new BadRequestException('File size too large. Max size is 20 MB.'),
-      );
-    });
+  it('rejects invalid type', () => {
+    expect(() =>
+      controller.uploadFile({ ...file, mimetype: 'application/pdf' }),
+    ).toThrow(BadRequestException);
   });
 });

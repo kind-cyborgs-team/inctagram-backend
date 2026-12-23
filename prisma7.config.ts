@@ -3,10 +3,11 @@
 import { defineConfig } from '@prisma/prisma7/config';
 import dotenv from 'dotenv';
 
+const env = process.env.NODE_ENV?.toLowerCase();
 const envFile =
-  process.env.NODE_ENV === 'TEST'
+  env === 'test'
     ? '.env.test.local'
-    : process.env.NODE_ENV === 'production'
+    : env === 'production'
       ? '.env.production.local'
       : '.env.development.local';
 

@@ -163,4 +163,8 @@ export class CoreConfig {
       }) ?? false
     );
   }
+
+  get s3PublicUrl(): string {
+    return this.configService.get('S3_PUBLIC_URL', { infer: true }) ?? '';
+  }
 }

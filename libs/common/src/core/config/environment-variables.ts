@@ -1,4 +1,4 @@
-import { plainToInstance } from 'class-transformer';
+import { Transform, plainToInstance } from 'class-transformer';
 import {
   IsBoolean,
   IsEnum,
@@ -107,6 +107,11 @@ export class EnvironmentVariables {
   S3_ENDPOINT?: string;
 
   @IsOptional()
+  @IsString()
+  S3_PUBLIC_URL?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
   @IsBoolean()
   S3_FORCE_PATH_STYLE?: boolean;
 }
