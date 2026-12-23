@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 
-import { CoreConfig } from '@app/common/core';
+import { CoreConfig, configureSwagger } from '@app/common/core';
 
 import { AppModule } from './app.module';
 
@@ -8,6 +8,8 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const coreConfig = app.get(CoreConfig);
   app.setGlobalPrefix(coreConfig.apiGlobalPrefix);
+
+  configureSwagger(app);
 
   await app.listen(coreConfig.apiGatewayPort, '0.0.0.0');
 
