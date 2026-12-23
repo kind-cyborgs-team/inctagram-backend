@@ -44,6 +44,7 @@
     "test": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=TEST jest --runInBand",
     "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test jest --watch",
     "test:cov": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test jest --coverage",
+    "test:minio": "cross-env RUN_MINIO_TESTS=true NODE_OPTIONS=--experimental-vm-modules NODE_ENV=TEST jest --runInBand --runTestsByPath apps/files/src/minio.integration.spec.ts",
     "test:debug": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:api-gateway": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=TEST jest --runInBand apps/api-gateway",
     "test:users": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=TEST jest --runInBand apps/users",
