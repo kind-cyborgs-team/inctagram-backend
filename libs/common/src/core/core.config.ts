@@ -117,4 +117,43 @@ export class CoreConfig {
       'FILES_HOST',
     );
   }
+
+  get jwtAccessSecret(): string {
+    return this.configService.get('JWT_ACCESS_SECRET', { infer: true });
+  }
+
+  get jwtRefreshSecret(): string {
+    return this.configService.get('JWT_REFRESH_SECRET', { infer: true });
+  }
+
+  get frontendUrl(): string {
+    return this.configService.get('FRONTEND_URL', { infer: true });
+  }
+
+  get useSecureCookies(): boolean {
+    return this.isProduction || this.isStaging;
+  }
+
+  get smtpHost(): string | undefined {
+    return this.configService.get('SMTP_HOST', { infer: true });
+  }
+
+  get smtpPort(): number {
+    return this.configService.get('SMTP_PORT', { infer: true }) ?? 587;
+  }
+
+  get smtpUser(): string | undefined {
+    return this.configService.get('SMTP_USER', { infer: true });
+  }
+
+  get smtpPass(): string | undefined {
+    return this.configService.get('SMTP_PASS', { infer: true });
+  }
+
+  get mailFrom(): string {
+    return (
+      this.configService.get('MAIL_FROM', { infer: true }) ??
+      'Inctagram <no-reply@inctagram.local>'
+    );
+  }
 }

@@ -13,12 +13,64 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  login     String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id               String    @id @default(uuid())
+  userName         String    @unique
+  email            String    @unique
+  passwordHash     String? // null появится у пользователей OAuth
+  isEmailConfirmed Boolean   @default(false)
+  isBlocked        Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  deletedAt        DateTime?
 
-  posts     Post[]
+  emailConfirmation EmailConfirmation?
+  passwordRecovery  PasswordRecovery?
+  sessions          Session[]
+  posts             Post[]
+  files             File[]
+}
+
+model EmailConfirmation {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  codeHash  String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordRecovery {
+  id        String    @id @default(uuid())
+  userId    String    @unique
+  codeHash  String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// id == deviceId
+model Session {
+  id               String   @id @default(uuid())
+  userId           String
+  ip               String
+  browserName      String
+  browserVersion   String
+  deviceName       String
+  osName           String
+  osVersion        String
+  deviceType       String
+  refreshTokenHash String
+  lastActive       DateTime
+  expiresAt        DateTime
+  createdAt        DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model Post {
@@ -30,4 +82,18 @@ model Post {
 
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model File {
+  id           String   @id @default(uuid())
+  s3Key        String   @unique
+  mimetype     String
+  originalName String
+  size         Int
+  bucket       String
+  url          String
+  ownerUserId  String?
+  ownerUser    User?     @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }
