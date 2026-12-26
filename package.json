@@ -50,12 +50,6 @@
     "prisma:migrate:status:prod": "cross-env NODE_ENV=production prisma migrate status",
     "prisma:migrate:deploy:prod": "cross-env NODE_ENV=production prisma migrate deploy",
 
-    "prisma:migrate:status:dev": "cross-env NODE_ENV=development prisma migrate status",
-    "prisma:migrate:deploy:dev": "cross-env NODE_ENV=development prisma migrate deploy",
-    "prisma:migrate:status:test": "cross-env NODE_ENV=test prisma migrate status",
-    "prisma:migrate:deploy:test": "cross-env NODE_ENV=test prisma migrate deploy",
-    "prisma:migrate:status:prod": "cross-env NODE_ENV=production prisma migrate status",
-    "prisma:migrate:deploy:prod": "cross-env NODE_ENV=production prisma migrate deploy",
     "test": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=TEST jest --runInBand",
     "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test jest --watch",
     "test:cov": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test jest --coverage",
