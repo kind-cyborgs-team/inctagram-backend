@@ -11,7 +11,7 @@ export type ClientInfo = {
 };
 
 export type LoginPayload = {
-  dto: LoginDto;
+  userId: string;
   client: ClientInfo;
 };
 
@@ -25,7 +25,6 @@ export type TerminateSessionPayload = {
   refreshToken: string;
 };
 
-// Результат команд login / refresh внутри users -> gateway
 export type TokensPair = {
   accessToken: string;
   refreshToken: string;
@@ -35,3 +34,5 @@ export type RefreshJwtValidateResult = {
   user: AuthenticatedUser;
   payload: AuthenticatedUser;
 };
+
+export type ValidateCredentialsPayload = LoginDto;

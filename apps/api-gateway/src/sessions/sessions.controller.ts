@@ -20,11 +20,12 @@ import { handleRpcError } from '@app/common/exceptions';
 import { USERS_SERVICE } from '@app/common/messaging/service-tokens';
 import { SESSIONS_PATTERNS } from '@app/common/messaging/sessions.patterns';
 
+import { RefreshTokenGuard } from '../auth/guards/refresh-token.guard';
 import { RefreshToken } from '../common/decorators/refresh-token.decorator';
 import { SessionsSwaggerDecorators } from './sessions.swagger.decorators';
 
 @Controller('sessions')
-@UseGuards(ThrottlerGuard)
+@UseGuards(ThrottlerGuard, RefreshTokenGuard)
 @SessionsSwaggerDecorators.apiTags()
 export class SessionsController {
   constructor(

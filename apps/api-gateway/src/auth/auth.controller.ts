@@ -23,7 +23,6 @@ import type {
   TokensPair,
 } from '@app/common/dto/auth/auth.payloads';
 import { CheckRecoveryCodeDto } from '@app/common/dto/auth/input/check-recovery-code.dto';
-import { LoginDto } from '@app/common/dto/auth/input/login.dto';
 import { NewPasswordDto } from '@app/common/dto/auth/input/new-password.dto';
 import { PasswordRecoveryResendingDto } from '@app/common/dto/auth/input/password-recovery-resending.dto';
 import { PasswordRecoveryDto } from '@app/common/dto/auth/input/password-recovery.dto';
@@ -42,9 +41,9 @@ import { RefreshToken } from '../common/decorators/refresh-token.decorator';
 import { clearRefreshCookie, setRefreshCookie } from './auth-cookie';
 import { AuthSwaggerDecorators } from './auth.swagger.decorators';
 import { AccessTokenGuard, CurrentUserId } from './guards/access-token.guard';
+import { LocalAuthGuard } from './guards/local-auth.guard';
 import { RefreshTokenGuard } from './guards/refresh-token.guard';
 
-// Лимит 5 запросов / 10 сек с IP: см. ThrottlerModule в AppModule
 @Controller('auth')
 @UseGuards(ThrottlerGuard)
 @AuthSwaggerDecorators.apiTags()
@@ -82,16 +81,15 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @UseGuards(LocalAuthGuard)
   @AuthSwaggerDecorators.login()
   async login(
-    @Body() dto: LoginDto,
+    @CurrentUserId() userId: string,
     @GetClientInfo() client: ClientInfo,
     @Res({ passthrough: true }) res: Response,
   ): Promise<AccessTokenViewDto> {
-    const payload: LoginPayload = { dto, client };
+    const payload: LoginPayload = { userId, client };
     const tokens = await this.send<TokensPair>(AUTH_PATTERNS.LOGIN, payload);
-
-    // refresh только в cookie, в теле только access
     setRefreshCookie(res, tokens.refreshToken, this.config.useSecureCookies);
 
     return { accessToken: tokens.accessToken };
@@ -119,6 +117,7 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(RefreshTokenGuard)
   @AuthSwaggerDecorators.logout()
   async logout(
     @RefreshToken() refreshToken: string,

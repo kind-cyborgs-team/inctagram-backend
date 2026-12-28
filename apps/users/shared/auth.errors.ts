@@ -56,7 +56,7 @@ export const authErrors = {
     if (taken.userName) {
       errors.push(
         new Extension(
-          'User with this userName is already registered',
+          'User with this username is already registered',
           'userName',
         ),
       );

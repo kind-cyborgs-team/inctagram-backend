@@ -11,6 +11,7 @@ import { UsersQueryRepository } from './application/ports/users.query-repository
 import { UsersRepository } from './application/ports/users.repository';
 import { CheckRecoveryCodeQueryHandler } from './application/queries/check-recovery-code.query';
 import { GetMeQueryHandler } from './application/queries/get-me.query';
+import { ValidateCredentialsQueryHandler } from './application/queries/validate-credentials.query';
 import { ChangePasswordUseCase } from './application/usecases/change-password.usecase';
 import { ConfirmEmailUseCase } from './application/usecases/confirm-email.usecase';
 import { LoginUserUseCase } from './application/usecases/login-user.usecase';
@@ -33,6 +34,7 @@ const handlers = [
   ChangePasswordUseCase,
   GetMeQueryHandler,
   CheckRecoveryCodeQueryHandler,
+  ValidateCredentialsQueryHandler,
 ];
 
 @Module({

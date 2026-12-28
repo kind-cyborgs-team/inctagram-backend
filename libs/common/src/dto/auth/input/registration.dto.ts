@@ -1,9 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import {
+  Equals,
   IsBoolean,
   IsEmail,
-  IsOptional,
   IsString,
   Matches,
   MaxLength,
@@ -37,10 +37,10 @@ export class RegistrationDto {
   @Matches(PASSWORD_REGEX, { message: AUTH_MESSAGES.passwordFormat })
   password!: string;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     description: 'Согласие с Terms of Service и Privacy Policy',
   })
-  @IsOptional()
   @IsBoolean()
-  agreeToTerms?: boolean;
+  @Equals(true, { message: AUTH_MESSAGES.agreeToTerms })
+  agreeToTerms!: boolean;
 }

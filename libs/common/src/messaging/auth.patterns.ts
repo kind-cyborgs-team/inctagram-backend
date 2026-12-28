@@ -2,6 +2,7 @@ export const AUTH_PATTERNS = {
   REGISTRATION: 'auth.registration',
   REGISTRATION_CONFIRMATION: 'auth.registrationConfirmation',
   REGISTRATION_EMAIL_RESENDING: 'auth.registrationEmailResending',
+  VALIDATE_CREDENTIALS: 'auth.validateCredentials',
   LOGIN: 'auth.login',
   REFRESH_TOKENS: 'auth.refreshTokens',
   LOGOUT: 'auth.logout',

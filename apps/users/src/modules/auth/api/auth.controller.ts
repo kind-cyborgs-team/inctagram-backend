@@ -8,6 +8,7 @@ import type {
   TokensPair,
 } from '@app/common/dto/auth/auth.payloads';
 import { CheckRecoveryCodeDto } from '@app/common/dto/auth/input/check-recovery-code.dto';
+import { LoginDto } from '@app/common/dto/auth/input/login.dto';
 import { NewPasswordDto } from '@app/common/dto/auth/input/new-password.dto';
 import { PasswordRecoveryResendingDto } from '@app/common/dto/auth/input/password-recovery-resending.dto';
 import { PasswordRecoveryDto } from '@app/common/dto/auth/input/password-recovery.dto';
@@ -18,8 +19,13 @@ import type { MeViewDto } from '@app/common/dto/auth/output/me-view.dto';
 import type { RecoveryCodeViewDto } from '@app/common/dto/auth/output/recovery-code-view.dto';
 import { AUTH_PATTERNS } from '@app/common/messaging/auth.patterns';
 
+import {
+  COMMAND_SUCCESS,
+  CommandResult,
+} from '../../../../shared/command-result';
 import { CheckRecoveryCodeQuery } from '../application/queries/check-recovery-code.query';
 import { GetMeQuery } from '../application/queries/get-me.query';
+import { ValidateCredentialsQuery } from '../application/queries/validate-credentials.query';
 import { ChangePasswordCommand } from '../application/usecases/change-password.usecase';
 import { ConfirmEmailCommand } from '../application/usecases/confirm-email.usecase';
 import { LoginUserCommand } from '../application/usecases/login-user.usecase';
@@ -29,10 +35,6 @@ import { RefreshTokensCommand } from '../application/usecases/refresh-tokens.use
 import { RegisterUserCommand } from '../application/usecases/register-user.usecase';
 import { ResendEmailConfirmationCommand } from '../application/usecases/resend-email-confirmation.usecase';
 
-export interface CommandResult {
-  success: true;
-}
-// Только маршрутизация: валидацию сделал gateway, логика в usecases
 @Controller()
 export class AuthController {
   constructor(
@@ -43,7 +45,7 @@ export class AuthController {
   @MessagePattern(AUTH_PATTERNS.REGISTRATION)
   async registration(@Payload() dto: RegistrationDto): Promise<CommandResult> {
     await this.commandBus.execute(new RegisterUserCommand(dto));
-    return { success: true };
+    return COMMAND_SUCCESS;
   }
 
   @MessagePattern(AUTH_PATTERNS.REGISTRATION_CONFIRMATION)
@@ -53,7 +55,7 @@ export class AuthController {
     await this.commandBus.execute(
       new ConfirmEmailCommand(dto.confirmationCode),
     );
-    return { success: true };
+    return COMMAND_SUCCESS;
   }
 
   @MessagePattern(AUTH_PATTERNS.REGISTRATION_EMAIL_RESENDING)
@@ -63,13 +65,13 @@ export class AuthController {
     await this.commandBus.execute(
       new ResendEmailConfirmationCommand(dto.email),
     );
-    return { success: true };
+    return COMMAND_SUCCESS;
   }
 
   @MessagePattern(AUTH_PATTERNS.LOGIN)
   async login(@Payload() payload: LoginPayload): Promise<TokensPair> {
     return this.commandBus.execute(
-      new LoginUserCommand(payload.dto, payload.client),
+      new LoginUserCommand(payload.userId, payload.client),
     );
   }
 
@@ -83,8 +85,9 @@ export class AuthController {
   }
 
   @MessagePattern(AUTH_PATTERNS.LOGOUT)
-  async logout(@Payload() refreshToken: string): Promise<void> {
-    return this.commandBus.execute(new LogoutCommand(refreshToken));
+  async logout(@Payload() refreshToken: string): Promise<CommandResult> {
+    await this.commandBus.execute(new LogoutCommand(refreshToken));
+    return COMMAND_SUCCESS;
   }
 
   @MessagePattern(AUTH_PATTERNS.ME)
@@ -93,15 +96,19 @@ export class AuthController {
   }
 
   @MessagePattern(AUTH_PATTERNS.PASSWORD_RECOVERY)
-  async passwordRecovery(@Payload() dto: PasswordRecoveryDto): Promise<void> {
-    return this.commandBus.execute(new PasswordRecoveryCommand(dto.email));
+  async passwordRecovery(
+    @Payload() dto: PasswordRecoveryDto,
+  ): Promise<CommandResult> {
+    await this.commandBus.execute(new PasswordRecoveryCommand(dto.email));
+    return COMMAND_SUCCESS;
   }
 
   @MessagePattern(AUTH_PATTERNS.PASSWORD_RECOVERY_RESENDING)
   async resendPasswordRecovery(
     @Payload() dto: PasswordRecoveryResendingDto,
-  ): Promise<void> {
-    return this.commandBus.execute(new PasswordRecoveryCommand(dto.email));
+  ): Promise<CommandResult> {
+    await this.commandBus.execute(new PasswordRecoveryCommand(dto.email));
+    return COMMAND_SUCCESS;
   }
 
   @MessagePattern(AUTH_PATTERNS.CHECK_RECOVERY_CODE)
@@ -112,9 +119,17 @@ export class AuthController {
   }
 
   @MessagePattern(AUTH_PATTERNS.NEW_PASSWORD)
-  async newPassword(@Payload() dto: NewPasswordDto): Promise<void> {
-    return this.commandBus.execute(
+  async newPassword(@Payload() dto: NewPasswordDto): Promise<CommandResult> {
+    await this.commandBus.execute(
       new ChangePasswordCommand(dto.newPassword, dto.recoveryCode),
     );
+    return COMMAND_SUCCESS;
+  }
+
+  @MessagePattern(AUTH_PATTERNS.VALIDATE_CREDENTIALS)
+  async validateCredentials(
+    @Payload() dto: LoginDto,
+  ): Promise<{ userId: string }> {
+    return this.queryBus.execute(new ValidateCredentialsQuery(dto));
   }
 }

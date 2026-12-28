@@ -6,7 +6,9 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { ApiBody } from '@nestjs/swagger';
 
+import { LoginDto } from '@app/common/dto/auth/input/login.dto';
 import { AccessTokenViewDto } from '@app/common/dto/auth/output/access-token-view.dto';
 import { MeViewDto } from '@app/common/dto/auth/output/me-view.dto';
 import { RecoveryCodeViewDto } from '@app/common/dto/auth/output/recovery-code-view.dto';
@@ -57,10 +59,15 @@ export const AuthSwaggerDecorators = {
       ApiOperation({
         summary: 'Login. Refresh token is set in httpOnly cookie',
       }),
+      ApiBody({ type: LoginDto }),
       ApiResponse({ status: 200, type: AccessTokenViewDto }),
       ApiResponse({
         status: 400,
         description: 'Invalid credentials or email not confirmed',
+      }),
+      ApiResponse({
+        status: 401,
+        description: 'Authentication failed',
       }),
       tooMany(),
     ),

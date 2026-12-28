@@ -16,8 +16,6 @@ async function bootstrap() {
   app.enableCors({ origin: coreConfig.frontendUrl, credentials: true });
   configureSwagger(app);
 
-  configureSwagger(app);
-
   await app.listen(coreConfig.apiGatewayPort, '0.0.0.0');
 
   console.log(

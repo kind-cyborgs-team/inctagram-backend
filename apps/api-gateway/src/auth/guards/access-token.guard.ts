@@ -11,17 +11,15 @@ import type { AuthenticatedUser } from '@app/common/dto/auth/auth.payloads';
 import { DomainException, DomainExceptionCode } from '@app/common/exceptions';
 
 type AuthedRequest = Request & { user?: AuthenticatedUser };
-
+/**
+ * Защищает маршруты, доступные только при наличии действительного access JWT.
+ */
 @Injectable()
 export class AccessTokenGuard extends AuthGuard('jwt') {
   handleRequest<TUser = AuthenticatedUser>(
     err: Error | null,
     user: AuthenticatedUser | null,
-    info: unknown,
   ): TUser {
-    if (info) {
-      // info can be used for debugging
-    }
     if (err || !user) {
       throw (
         err ||
@@ -34,7 +32,10 @@ export class AccessTokenGuard extends AuthGuard('jwt') {
     return user as TUser;
   }
 }
-
+/**
+ * Получает идентификатор аутентифицированного пользователя
+ * из объекта запроса, заполненного Passport.
+ */
 export const CurrentUserId = createParamDecorator(
   (_: unknown, ctx: ExecutionContext): string =>
     ctx.switchToHttp().getRequest<AuthedRequest>().user?.userId as string,

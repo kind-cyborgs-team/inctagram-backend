@@ -4,7 +4,6 @@ import type {
   ClientInfo,
   TokensPair,
 } from '@app/common/dto/auth/auth.payloads';
-import type { LoginDto } from '@app/common/dto/auth/input/login.dto';
 
 import { authErrors } from '../../../../../shared/auth.errors';
 import { CryptoService } from '../../../../../shared/crypto.service';
@@ -15,7 +14,7 @@ import { UsersRepository } from '../ports/users.repository';
 
 export class LoginUserCommand {
   constructor(
-    public readonly dto: LoginDto,
+    public readonly userId: string,
     public readonly client: ClientInfo,
   ) {}
 }
@@ -33,26 +32,20 @@ export class LoginUserUseCase implements ICommandHandler<
     private readonly cryptoService: CryptoService,
   ) {}
 
-  async execute({ dto, client }: LoginUserCommand): Promise<TokensPair> {
-    const user = await this.usersRepository.findByEmail(dto.email);
-
-    // Хэш сравниваем всегда, даже если пользователя нет (одинаковое время ответа)
-    const passwordOk = await this.cryptoService.verifyPassword(
-      dto.password,
-      user?.passwordHash ?? null,
-    );
-
-    if (!user || !passwordOk) {
+  async execute({ userId, client }: LoginUserCommand): Promise<TokensPair> {
+    const user = await this.usersRepository.findById(userId);
+    if (!user) {
       throw authErrors.invalidCredentials();
     }
+
     if (!user.isEmailConfirmed) {
       throw authErrors.emailNotConfirmed();
     }
+
     if (user.isBlocked) {
       throw authErrors.userBlocked();
     }
 
-    // deviceId нужен до подписи refresh, поэтому сначала черновик сессии
     const draft = this.sessionsFactory.createDraft(user.id, client);
 
     const accessToken = await this.tokensService.signAccess({

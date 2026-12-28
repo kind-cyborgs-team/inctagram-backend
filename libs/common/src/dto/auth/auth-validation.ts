@@ -5,15 +5,15 @@ export const PASSWORD_REGEX =
   /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])[0-9A-Za-z!"#$%&'()*+,\-./:;<=>?@[\\\]^_{|}~]+$/;
 
 export const AUTH_MESSAGES = {
-  userNameMin: 'Минимум 6 символов',
-  userNameMax: 'Максимум 30 символов',
-  userNameChars:
-    'Имя пользователя может содержать только символы: 0-9, A-Z, a-z, _, -',
-  passwordMin: 'Минимум 6 символов',
-  passwordMax: 'Максимум 20 символов',
+  userNameMin: 'Minimum number of characters 6',
+  userNameMax: 'Maximum number of characters 30',
+  userNameChars: 'Username may contain 0-9, A-Z, a-z, _, -',
+  passwordMin: 'Minimum number of characters 6',
+  passwordMax: 'Maximum number of characters 20',
   passwordFormat:
-    'Пароль должен содержать символы: 0-9, a-z, A-Z, ! " # $ % & \' ( ) * + , - . / : ; < = > ? @ [ \\ ] ^ _ { | } ~',
-  email: 'Email должен быть формата example@example.com',
+    'Password must contain 0-9, a-z, A-Z, ! " # $ % & \' ( ) * + , - . / : ; < = > ? @ [ \\ ] ^ _ { | } ~',
+  email: 'The email must match the format example@example.com',
+  agreeToTerms: 'You must agree to the Terms of Service and Privacy Policy',
 } as const;
 
 export const TrimLowerCase = () =>
