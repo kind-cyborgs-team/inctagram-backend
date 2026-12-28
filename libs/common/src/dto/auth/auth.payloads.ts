@@ -1,5 +1,10 @@
 import type { LoginDto } from './input/login.dto';
 
+export type AuthenticatedUser = {
+  userId: string;
+  deviceId?: string;
+};
+
 export type ClientInfo = {
   ip: string;
   userAgent: string;
@@ -24,4 +29,9 @@ export type TerminateSessionPayload = {
 export type TokensPair = {
   accessToken: string;
   refreshToken: string;
+};
+
+export type RefreshJwtValidateResult = {
+  user: AuthenticatedUser;
+  payload: AuthenticatedUser;
 };
