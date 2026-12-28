@@ -1,56 +1,41 @@
 import {
-  CanActivate,
   ExecutionContext,
   Injectable,
   createParamDecorator,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import { AuthGuard } from '@nestjs/passport';
 
 import type { Request } from 'express';
 
-import { CoreConfig } from '@app/common/core';
+import type { AuthenticatedUser } from '@app/common/dto/auth/auth.payloads';
 import { DomainException, DomainExceptionCode } from '@app/common/exceptions';
 
-type AuthedRequest = Request & { userId?: string };
+type AuthedRequest = Request & { user?: AuthenticatedUser };
 
-// Access проверяем сами, без похода в users на каждый запрос
 @Injectable()
-export class AccessTokenGuard implements CanActivate {
-  constructor(
-    private readonly jwtService: JwtService,
-    private readonly config: CoreConfig,
-  ) {}
-
-  async canActivate(ctx: ExecutionContext): Promise<boolean> {
-    const req = ctx.switchToHttp().getRequest<AuthedRequest>();
-    const [type, token] = req.headers.authorization?.split(' ') ?? [];
-
-    if (type !== 'Bearer' || !token) {
-      throw this.unauthorized();
+export class AccessTokenGuard extends AuthGuard('jwt') {
+  handleRequest<TUser = AuthenticatedUser>(
+    err: Error | null,
+    user: AuthenticatedUser | null,
+    info: unknown,
+  ): TUser {
+    if (info) {
+      // info can be used for debugging
     }
-
-    try {
-      const payload = await this.jwtService.verifyAsync<{ userId: string }>(
-        token,
-        { secret: this.config.jwtAccessSecret },
+    if (err || !user) {
+      throw (
+        err ||
+        new DomainException({
+          code: DomainExceptionCode.Unauthorized,
+          message: 'Unauthorized',
+        })
       );
-      req.userId = payload.userId;
-
-      return true;
-    } catch {
-      throw this.unauthorized();
     }
-  }
-
-  private unauthorized(): DomainException {
-    return new DomainException({
-      code: DomainExceptionCode.Unauthorized,
-      message: 'Unauthorized',
-    });
+    return user as TUser;
   }
 }
 
 export const CurrentUserId = createParamDecorator(
   (_: unknown, ctx: ExecutionContext): string =>
-    ctx.switchToHttp().getRequest<AuthedRequest>().userId as string,
+    ctx.switchToHttp().getRequest<AuthedRequest>().user?.userId as string,
 );

@@ -42,6 +42,7 @@ import { RefreshToken } from '../common/decorators/refresh-token.decorator';
 import { clearRefreshCookie, setRefreshCookie } from './auth-cookie';
 import { AuthSwaggerDecorators } from './auth.swagger.decorators';
 import { AccessTokenGuard, CurrentUserId } from './guards/access-token.guard';
+import { RefreshTokenGuard } from './guards/refresh-token.guard';
 
 // Лимит 5 запросов / 10 сек с IP: см. ThrottlerModule в AppModule
 @Controller('auth')
@@ -99,6 +100,7 @@ export class AuthController {
   @Post('refresh-tokens')
   @HttpCode(HttpStatus.OK)
   @AuthSwaggerDecorators.refreshTokens()
+  @UseGuards(RefreshTokenGuard)
   async refreshTokens(
     @RefreshToken() refreshToken: string,
     @GetClientInfo() client: ClientInfo,
