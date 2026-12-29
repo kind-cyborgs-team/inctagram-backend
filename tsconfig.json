@@ -40,6 +40,9 @@
       ],
       "@app/database/*": [
         "./libs/database/src/*"
+      ],
+      "@generated/*": [
+        "./generated/*"
       ]
     }
   }
