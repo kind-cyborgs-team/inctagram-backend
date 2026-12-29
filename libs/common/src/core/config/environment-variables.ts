@@ -3,9 +3,9 @@ import {
   IsBoolean,
   IsEnum,
   IsInt,
+  IsNotEmpty,
   IsOptional,
   IsString,
-  IsUrl,
   Max,
   Min,
   MinLength,
@@ -89,14 +89,15 @@ export class EnvironmentVariables {
 
   @IsString()
   @MinLength(16)
-  JWT_ACCESS_SECRET!: string;
+  JWT_ACCESS_SECRET?: string;
 
   @IsString()
   @MinLength(16)
-  JWT_REFRESH_SECRET!: string;
+  JWT_REFRESH_SECRET?: string;
 
-  @IsUrl({ require_tld: false })
-  FRONTEND_URL!: string;
+  @IsString()
+  @IsNotEmpty()
+  FRONTEND_URL?: string;
 
   @IsOptional()
   @IsString()

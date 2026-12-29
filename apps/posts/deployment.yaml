@@ -40,11 +40,14 @@ spec:
                  secretKeyRef:
                    name: posts-backend-production-config-secret
                    key: DIRECT_URL
+<<<<<<< HEAD
+=======
              - name: TCP_LISTEN_HOST
                valueFrom:
                  secretKeyRef:
                    name: posts-backend-production-config-secret
                    key: TCP_LISTEN_HOST
+>>>>>>> origin/develop
              - name: NODE_ENV
                valueFrom:
                  secretKeyRef:

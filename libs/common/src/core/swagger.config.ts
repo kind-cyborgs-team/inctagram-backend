@@ -13,12 +13,10 @@ export function configureSwagger(app: INestApplication) {
 
   const document = SwaggerModule.createDocument(app, config);
 
-  // Фильтруем пути: оставляем только те операции, где явно указан summary или description
   if (document.paths) {
     Object.keys(document.paths).forEach((path) => {
       const pathItem = document.paths[path];
 
-      // Список HTTP методов, которые могут быть в PathItemObject
       const methods: (keyof PathItemObject)[] = [
         'get',
         'put',
@@ -38,14 +36,15 @@ export function configureSwagger(app: INestApplication) {
         }
       });
 
-      // Если после удаления методов в пути ничего не осталось — удаляем весь путь.
-      // Важно: проверяем только стандартные методы, чтобы не удалить $ref или servers.
       const hasOperations = methods.some((method) => !!pathItem[method]);
+
       if (!hasOperations) {
         delete document.paths[path];
       }
     });
   }
 
-  SwaggerModule.setup('swagger', app, document);
+  SwaggerModule.setup('swagger', app, document, {
+    useGlobalPrefix: true,
+  });
 }
