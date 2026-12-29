@@ -34,6 +34,9 @@ describe('TCP client hosts', () => {
       USERS_HOST: 'users.internal',
       POSTS_HOST: '10.0.0.8',
       TCP_LISTEN_HOST: '127.0.0.1',
+      JWT_ACCESS_SECRET: 'test_access_secret_123456',
+      JWT_REFRESH_SECRET: 'test_refresh_secret_123456',
+      FRONTEND_URL: 'http://localhost:5173',
     });
 
     expect(config.usersHost).toBe('users.internal');
@@ -62,6 +65,9 @@ describe('TCP client hosts', () => {
     const config = validateEnvironment({
       USERS_HOST: '127.0.0.1',
       POSTS_HOST: 'posts.internal',
+      JWT_ACCESS_SECRET: 'test_access_secret_123456',
+      JWT_REFRESH_SECRET: 'test_refresh_secret_123456',
+      FRONTEND_URL: 'http://localhost:5173',
     });
 
     expect(config.USERS_HOST).toBe('127.0.0.1');

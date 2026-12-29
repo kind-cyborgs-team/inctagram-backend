@@ -6,3 +6,4 @@ export * from './rpc-error';
 export * from './rpc-exception.filter';
 export * from './rpc-exception.mapper';
 export * from './prisma-exception.mapper';
+export * from './validation-errors';

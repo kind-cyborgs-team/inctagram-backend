@@ -5,6 +5,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  IsUrl,
   Max,
   Min,
   MinLength,
@@ -86,6 +87,38 @@ export class EnvironmentVariables {
   @IsTcpClientHost()
   FILES_HOST?: string;
 
+  @IsString()
+  @MinLength(16)
+  JWT_ACCESS_SECRET!: string;
+
+  @IsString()
+  @MinLength(16)
+  JWT_REFRESH_SECRET!: string;
+
+  @IsUrl({ require_tld: false })
+  FRONTEND_URL!: string;
+
+  @IsOptional()
+  @IsString()
+  SMTP_HOST?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  SMTP_PORT?: number;
+
+  @IsOptional()
+  @IsString()
+  SMTP_USER?: string;
+
+  @IsOptional()
+  @IsString()
+  SMTP_PASS?: string;
+
+  @IsOptional()
+  @IsString()
+  MAIL_FROM?: string;
   @IsOptional()
   @IsString()
   S3_REGION?: string;

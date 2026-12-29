@@ -7,6 +7,8 @@ export function configureSwagger(app: INestApplication) {
     .setTitle('API Gateway')
     .setDescription('The API Gateway documentation')
     .setVersion('1.0')
+    .addBearerAuth()
+    .addCookieAuth('refreshToken')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
