@@ -1,8 +1,9 @@
 import { Global, Module, ValidationPipe } from '@nestjs/common';
-import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 
+import { HttpExceptionFilter } from '../exceptions/http-exception.filter';
+import { LoggingInterceptor } from '../interceptors/logging.interceptor';
 import { CoreConfigModule } from './config/core-config.module';
-import { AllExceptionsFilter } from './exceptions/all-exception.filter';
 
 @Global()
 @Module({
@@ -10,7 +11,7 @@ import { AllExceptionsFilter } from './exceptions/all-exception.filter';
   providers: [
     {
       provide: APP_FILTER,
-      useClass: AllExceptionsFilter,
+      useClass: HttpExceptionFilter,
     },
     {
       provide: APP_PIPE,
@@ -20,6 +21,10 @@ import { AllExceptionsFilter } from './exceptions/all-exception.filter';
           whitelist: true,
           forbidNonWhitelisted: true,
         }),
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: LoggingInterceptor,
     },
   ],
 })

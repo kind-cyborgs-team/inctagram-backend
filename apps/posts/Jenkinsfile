@@ -36,6 +36,7 @@ pipeline {
                 }
             }
         }
+<<<<<<< HEAD
         stage('e2e tests') {
             steps {
                 script {
@@ -48,6 +49,20 @@ pipeline {
                 }
             }
         }
+=======
+        // stage('e2e tests') {
+        //     steps {
+        //         script {
+        //             sh '''
+        //                export NVM_DIR="$HOME/.nvm"
+        //                [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+        //                nvm use 24.23.0
+        //                yarn test:e2e:posts
+        //             '''
+        //         }
+        //     }
+        // }
+>>>>>>> origin/develop
         stage('Build docker image') {
             steps {
                 echo "Build image started..."

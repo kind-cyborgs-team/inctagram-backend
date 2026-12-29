@@ -22,7 +22,7 @@ export const getEnvFilePaths = (): string[] => {
   const environment = getCurrentEnvironment();
 
   if (environment === Environments.TEST) {
-    return ['.env.test', '.env'];
+    return ['.env.test.local', '.env.test', '.env'];
   }
 
   if (environment === Environments.PRODUCTION) {

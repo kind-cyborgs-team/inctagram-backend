@@ -25,13 +25,63 @@ spec:
            ports:
              - containerPort: PORT_CONTAINER
            env:
-             - name: NODE_ENV
-               valueFrom:
-                 secretKeyRef:
-                   name: api-gateway-backend-production-config-secret
-                   key: NODE_ENV
              - name: API_GATEWAY_PORT
                valueFrom:
                  secretKeyRef:
                    name: api-gateway-backend-production-config-secret
                    key: API_GATEWAY_PORT
+             - name: USERS_HOST
+               valueFrom:
+                 secretKeyRef:
+                   name: api-gateway-backend-production-config-secret
+                   key: USERS_HOST
+             - name: USERS_PORT
+               valueFrom:
+                 secretKeyRef:
+                   name: api-gateway-backend-production-config-secret
+                   key: USERS_PORT
+             - name: POSTS_HOST
+               valueFrom:
+                 secretKeyRef:
+                   name: api-gateway-backend-production-config-secret
+                   key: POSTS_HOST
+             - name: POSTS_PORT
+               valueFrom:
+                 secretKeyRef:
+                   name: api-gateway-backend-production-config-secret
+                   key: POSTS_PORT
+             - name: FILES_HOST
+               valueFrom:
+                 secretKeyRef:
+                   name: api-gateway-backend-production-config-secret
+                   key: FILES_HOST
+             - name: FILES_PORT
+               valueFrom:
+                 secretKeyRef:
+                   name: api-gateway-backend-production-config-secret
+                   key: FILES_PORT
+             - name: IS_SWAGGER_ENABLED
+               valueFrom:
+                 secretKeyRef:
+                   name: api-gateway-backend-production-config-secret
+                   key: IS_SWAGGER_ENABLED
+             - name: JWT_ACCESS_SECRET
+               valueFrom:
+                 secretKeyRef:
+                   name: api-gateway-backend-production-config-secret
+                   key: JWT_ACCESS_SECRET
+             - name: JWT_REFRESH_SECRET
+               valueFrom:
+                 secretKeyRef:
+                   name: api-gateway-backend-production-config-secret
+                   key: JWT_REFRESH_SECRET
+             - name: FRONTEND_URL
+               valueFrom:
+                 secretKeyRef:
+                   name: api-gateway-backend-production-config-secret
+                   key: FRONTEND_URL
+             - name: NODE_ENV
+               valueFrom:
+                 secretKeyRef:
+                   name: api-gateway-backend-production-config-secret
+                   key: NODE_ENV
