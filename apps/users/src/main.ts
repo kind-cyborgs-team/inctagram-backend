@@ -1,25 +1,16 @@
-import { NestFactory } from '@nestjs/core';
-
-import { CoreConfig } from '@app/common/core';
+import { createTcpMicroservice } from '@app/common/core';
 
 import { UsersModule } from './users.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(UsersModule);
-  const coreConfig = app.get(CoreConfig);
-  app.setGlobalPrefix(coreConfig.apiGlobalPrefix);
-
-  await app.listen(coreConfig.usersPort, '0.0.0.0');
-
-  console.log(
-    `Users service is running on http://localhost:${coreConfig.usersPort}`,
+  await createTcpMicroservice(
+    UsersModule,
+    'Users',
+    (config) => config.usersPort,
   );
-  console.log({
-    environment: coreConfig.nodeEnv,
-    isTest: coreConfig.isTest,
-    isProduction: coreConfig.isProduction,
-    port: coreConfig.usersPort,
-  });
 }
 
-void bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('Failed to start Users microservice:', error);
+  process.exit(1);
+});

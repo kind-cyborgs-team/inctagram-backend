@@ -8,6 +8,7 @@ Backend часть проекта Inctagram, построенная на **NestJ
 - NestJS 11
 - TypeScript
 - PostgreSQL
+- MinIO (for local S3 storage)
 - Prisma ORM 7
 - Yarn 1
 - Docker
@@ -24,7 +25,8 @@ inctagram-backend/
 ├── apps/
 │   ├── api-gateway/    # API Gateway
 │   ├── users/          # Users microservice
-│   └── posts/          # Posts microservice
+│   ├── posts/          # Posts microservice
+│   └── files/          # Files microservice
 │
 ├── libs/
 │   ├── common/         # Shared modules, configs, filters
@@ -44,6 +46,10 @@ inctagram-backend/
 | API Gateway | Entry point for external API requests |
 | Users | User-related functionality |
 | Posts | Posts-related functionality |
+<<<<<<< HEAD
+=======
+| Files | File metadata management and S3 coordination |
+>>>>>>> origin/develop
 
 Shared libraries provide reusable infrastructure and common functionality across applications.
 
@@ -88,6 +94,10 @@ NODE_ENV=
 API_GATEWAY_PORT=
 USERS_PORT=
 POSTS_PORT=
+<<<<<<< HEAD
+=======
+FILES_PORT=
+>>>>>>> origin/develop
 ```
 
 `DATABASE_URL` is used for database connections through the connection pool
@@ -116,6 +126,10 @@ Run individual applications:
 yarn start:dev:api-gateway
 yarn start:dev:users
 yarn start:dev:posts
+<<<<<<< HEAD
+=======
+yarn start:dev:files
+>>>>>>> origin/develop
 ```
 
 ## Available Scripts
@@ -127,6 +141,10 @@ yarn build
 yarn build:api-gateway
 yarn build:users
 yarn build:posts
+<<<<<<< HEAD
+=======
+yarn build:files
+>>>>>>> origin/develop
 ```
 
 ### Production
@@ -136,6 +154,10 @@ yarn start:prod
 yarn start:prod:api-gateway
 yarn start:prod:users
 yarn start:prod:posts
+<<<<<<< HEAD
+=======
+yarn start:prod:files
+>>>>>>> origin/develop
 ```
 
 ### Testing
@@ -148,6 +170,10 @@ yarn test
 yarn test:api-gateway
 yarn test:users
 yarn test:posts
+<<<<<<< HEAD
+=======
+yarn test:files
+>>>>>>> origin/develop
 yarn test:libs
 
 # E2E tests
@@ -238,7 +264,12 @@ Each application has an independent Dockerfile:
 apps/
 ├── api-gateway/Dockerfile
 ├── users/Dockerfile
+<<<<<<< HEAD
 └── posts/Dockerfile
+=======
+├── posts/Dockerfile
+└── files/Dockerfile
+>>>>>>> origin/develop
 ```
 
 Docker images are built independently, allowing each microservice to be deployed separately.

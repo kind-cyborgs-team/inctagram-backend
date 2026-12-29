@@ -26,21 +26,7 @@ pipeline {
                     sh '''
                         export NVM_DIR="$HOME/.nvm"
                         [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-                        echo "=== Available Node.js versions ==="
-                        nvm ls
-
-                        echo "=== Current Node.js version ==="
-                        nvm current
-
-                        echo "=== Runtime versions ==="
-                        node --version
-                        npm --version
-                        yarn --version
-
                         nvm use 24.23.0
-
-                        echo "=== Selected Node.js version ==="
-                        node --version
                         yarn install
                         yarn prisma generate
 
