@@ -13,7 +13,15 @@ async function bootstrap() {
   app.setGlobalPrefix(coreConfig.apiGlobalPrefix);
   app.set('trust proxy', 1);
   app.use(cookieParser());
-  app.enableCors({ origin: coreConfig.frontendUrl, credentials: true });
+  const allowedOrigins = [
+    coreConfig.frontendUrl,
+    'https://dev.realtproperties.uk:3000',
+  ];
+
+  app.enableCors({
+    origin: allowedOrigins,
+    credentials: true,
+  });
   configureSwagger(app);
 
   await app.listen(coreConfig.apiGatewayPort, '0.0.0.0');
