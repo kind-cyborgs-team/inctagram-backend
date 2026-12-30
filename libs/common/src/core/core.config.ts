@@ -229,4 +229,8 @@ export class CoreConfig {
   get googleCallbackUrl(): string | undefined {
     return this.configService.get('GOOGLE_CALLBACK_URL', { infer: true });
   }
+
+  get recaptchaSecret(): string | undefined {
+    return this.configService.get('RECAPTCHA_SECRET', { infer: true });
+  }
 }

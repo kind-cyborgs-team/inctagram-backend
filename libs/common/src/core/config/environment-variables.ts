@@ -169,6 +169,10 @@ export class EnvironmentVariables {
   GOOGLE_CALLBACK_URL?: string;
 
   @IsOptional()
+  @IsString()
+  RECAPTCHA_SECRET?: string;
+
+  @IsOptional()
   @Transform(({ value }) => value === true || value === 'true')
   @IsBoolean()
   S3_FORCE_PATH_STYLE?: boolean;

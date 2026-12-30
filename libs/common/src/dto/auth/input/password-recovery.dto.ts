@@ -1,6 +1,6 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 
-import { IsEmail, IsOptional, IsString } from 'class-validator';
+import { IsEmail, IsString } from 'class-validator';
 
 import { AUTH_MESSAGES, TrimLowerCase } from '../auth-validation';
 
@@ -10,10 +10,9 @@ export class PasswordRecoveryDto {
   @IsEmail({}, { message: AUTH_MESSAGES.email })
   email!: string;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     description: 'Токен reCAPTCHA (проверка добавится позже)',
   })
-  @IsOptional()
   @IsString()
   recaptcha?: string;
 }
