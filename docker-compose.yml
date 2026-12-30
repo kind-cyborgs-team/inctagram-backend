@@ -1,4 +1,23 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: inctagram-postgres-local
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: inctagram
+      POSTGRES_PASSWORD: inctagram_local
+      POSTGRES_DB: inctagram
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inctagram -d inctagram"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
   minio:
     build:
       context: ./docker/minio
@@ -46,5 +65,5 @@ services:
         echo "MinIO bucket inctagram-files is ready"
 
 volumes:
+  postgres_data:
   minio_data:
-  
