@@ -1,3 +1,5 @@
+import { ClientProxy } from '@nestjs/microservices';
+
 import { of, throwError } from 'rxjs';
 
 import { AUTH_PATTERNS } from '@app/common/messaging/auth.patterns';
@@ -17,7 +19,7 @@ describe('LocalStrategy', () => {
       send: jest.fn().mockReturnValue(of({ userId: 'user-123' })),
     };
 
-    strategy = new LocalStrategy(usersClient as any);
+    strategy = new LocalStrategy(usersClient as unknown as ClientProxy);
   });
 
   describe('validate', () => {

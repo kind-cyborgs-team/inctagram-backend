@@ -205,4 +205,28 @@ export class CoreConfig {
   get s3PublicUrl(): string {
     return this.configService.get('S3_PUBLIC_URL', { infer: true }) ?? '';
   }
+
+  get githubClientId(): string | undefined {
+    return this.configService.get('GITHUB_CLIENT_ID', { infer: true });
+  }
+
+  get githubClientSecret(): string | undefined {
+    return this.configService.get('GITHUB_CLIENT_SECRET', { infer: true });
+  }
+
+  get githubCallbackUrl(): string | undefined {
+    return this.configService.get('GITHUB_CALLBACK_URL', { infer: true });
+  }
+
+  get googleClientId(): string | undefined {
+    return this.configService.get('GOOGLE_CLIENT_ID', { infer: true });
+  }
+
+  get googleClientSecret(): string | undefined {
+    return this.configService.get('GOOGLE_CLIENT_SECRET', { infer: true });
+  }
+
+  get googleCallbackUrl(): string | undefined {
+    return this.configService.get('GOOGLE_CALLBACK_URL', { infer: true });
+  }
 }

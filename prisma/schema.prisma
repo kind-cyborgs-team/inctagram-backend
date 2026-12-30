@@ -26,6 +26,19 @@ model User {
   sessions          Session[]
   posts             Post[]
   files             File[]
+  avatars           Avatar[]
+  providers         String[] @default([])
+}
+
+model Avatar {
+  id        String   @id @default(uuid())
+  url       String
+  width     Int?
+  height    Int?
+  fileSize  Int?
+  createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model EmailConfirmation {
