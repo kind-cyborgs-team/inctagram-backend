@@ -25,6 +25,7 @@ coverage/
 
 # keep example
 !.env.example
+!.env.docker.example
 !.env.test
 
 # IDE
