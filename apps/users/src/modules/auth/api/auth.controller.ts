@@ -1,4 +1,4 @@
-import { Controller } from '@nestjs/common';
+import { Controller, UseGuards } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 
@@ -34,6 +34,7 @@ import { PasswordRecoveryCommand } from '../application/usecases/password-recove
 import { RefreshTokensCommand } from '../application/usecases/refresh-tokens.usecase';
 import { RegisterUserCommand } from '../application/usecases/register-user.usecase';
 import { ResendEmailConfirmationCommand } from '../application/usecases/resend-email-confirmation.usecase';
+import { RecaptchaGuard } from '../guards/recaptcha.guard';
 
 @Controller()
 export class AuthController {
@@ -96,6 +97,7 @@ export class AuthController {
   }
 
   @MessagePattern(AUTH_PATTERNS.PASSWORD_RECOVERY)
+  @UseGuards(RecaptchaGuard)
   async passwordRecovery(
     @Payload() dto: PasswordRecoveryDto,
   ): Promise<CommandResult> {

@@ -20,6 +20,7 @@ import { PasswordRecoveryUseCase } from './application/usecases/password-recover
 import { RefreshTokensUseCase } from './application/usecases/refresh-tokens.usecase';
 import { RegisterUserUseCase } from './application/usecases/register-user.usecase';
 import { ResendEmailConfirmationUseCase } from './application/usecases/resend-email-confirmation.usecase';
+import { RecaptchaGuard } from './guards/recaptcha.guard';
 import { PrismaUsersQueryRepository } from './infrastructure/prisma-users.query-repository';
 import { PrismaUsersRepository } from './infrastructure/prisma-users.repository';
 
@@ -42,6 +43,7 @@ const handlers = [
   controllers: [AuthController],
   providers: [
     ...handlers,
+    RecaptchaGuard,
     UsersFactory,
     { provide: UsersRepository, useClass: PrismaUsersRepository },
     { provide: UsersQueryRepository, useClass: PrismaUsersQueryRepository },

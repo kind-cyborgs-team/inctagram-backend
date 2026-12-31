@@ -11,4 +11,5 @@ export const AUTH_PATTERNS = {
   PASSWORD_RECOVERY_RESENDING: 'auth.passwordRecoveryResending',
   CHECK_RECOVERY_CODE: 'auth.checkRecoveryCode',
   NEW_PASSWORD: 'auth.newPassword',
+  FIND_OR_CREATE_OAUTH_USER: 'auth.findOrCreateOAuthUser',
 } as const;

@@ -6,6 +6,7 @@ import {
 } from '@nestjs/microservices';
 import { Test } from '@nestjs/testing';
 
+import { Server } from 'http';
 import request from 'supertest';
 
 import { RpcExceptionsFilter } from '@app/common/exceptions/rpc-exception.filter';
@@ -71,7 +72,7 @@ describe('Files upload flow', () => {
   });
 
   const upload = (body: Buffer, contentType = 'image/jpeg') =>
-    request(app.getHttpServer())
+    request(app.getHttpServer() as Server)
       .post('/files/upload')
       .attach('file', body, { filename: 'photo.jpg', contentType });
 

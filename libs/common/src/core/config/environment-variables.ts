@@ -79,6 +79,7 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(65535)
   FILES_PORT?: number;
 
   @IsOptional()
@@ -143,6 +144,34 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   S3_PUBLIC_URL?: string;
+
+  @IsOptional()
+  @IsString()
+  GITHUB_CLIENT_ID?: string;
+
+  @IsOptional()
+  @IsString()
+  GITHUB_CLIENT_SECRET?: string;
+
+  @IsOptional()
+  @IsString()
+  GITHUB_CALLBACK_URL?: string;
+
+  @IsOptional()
+  @IsString()
+  GOOGLE_CLIENT_ID?: string;
+
+  @IsOptional()
+  @IsString()
+  GOOGLE_CLIENT_SECRET?: string;
+
+  @IsOptional()
+  @IsString()
+  GOOGLE_CALLBACK_URL?: string;
+
+  @IsOptional()
+  @IsString()
+  RECAPTCHA_SECRET?: string;
 
   @IsOptional()
   @Transform(({ value }) => value === true || value === 'true')

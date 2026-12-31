@@ -1,4 +1,4 @@
-import { Prisma } from '../../../generated/prisma/client';
+import { Prisma } from '@generated/prisma/client';
 
 export function getPrismaErrorCode(error: unknown): string | null {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {

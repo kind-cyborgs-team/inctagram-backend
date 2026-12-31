@@ -24,8 +24,12 @@ describe('ValidateCredentialsQueryHandler', () => {
     jest.clearAllMocks();
 
     handler = new ValidateCredentialsQueryHandler(
-      usersRepository as any,
-      cryptoService as any,
+      usersRepository as unknown as ConstructorParameters<
+        typeof ValidateCredentialsQueryHandler
+      >[0],
+      cryptoService as unknown as ConstructorParameters<
+        typeof ValidateCredentialsQueryHandler
+      >[1],
     );
   });
 
